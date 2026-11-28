@@ -508,3 +508,50 @@ not real-mobile verified):
 | `inc/ani-group-product-attributes/bootstrap.php` (live) | Modified — added `'settings' => false` + `tab=mobile-nav` |
 | `snapshots/blocksy-child/inc/ani-group-product-attributes/bootstrap.php` | Synced (matches live) |
 | `reports/2026-11-28-gpa-settings-relocation-and-customizer-guide.md` | Modified — this addendum |
+
+---
+
+## Final Owner Verification (2026-11-28)
+
+**Provenance label:** `[OWNER-REPORTED REAL-BROWSER MANUAL EVIDENCE]`
+
+The project owner performed a **manual, real-browser** verification of the Anishop
+Customizer navigation guide (the Phase 3.1 Customizer navigation-guide issue). This
+satisfies the outstanding manual-browser-verification items previously recorded in
+§12 / §13 / §15 / §17 / §18 and the owner-manual-verification steps in Addendum §A7.
+This section records verification only — it does **not** modify any decision, code,
+storage contract, or the existing diagnostic addendum. **D46 is unchanged.**
+
+### Verification performed
+
+The owner manually opened the Anishop Customizer navigation guide
+(**Appearance → Customize → Anishop → راهنمای تنظیمات**) in a real browser,
+**clicked all seven links**, and verified that each navigated to the correct admin
+destination. The owner confirmed the guide works as intended.
+
+### The seven verified links
+
+| # | Link label (Persian) | Destination URL (owner-verified) |
+|---|---------------------|----------------------------------|
+| 1 | نوار پیمایش پایین موبایل | `themes.php?page=anishop-mobile-nav&tab=mobile-nav` |
+| 2 | نمایش درون‌خطی تغییرات | `themes.php?page=anishop-mobile-nav&tab=inline-variations` |
+| 3 | ویژگی‌های کلیدی | `themes.php?page=anishop-mobile-nav&tab=key-features` |
+| 4 | کانتینر Buy Box | `themes.php?page=anishop-mobile-nav&tab=buy-box` |
+| 5 | باکس جستجو | `themes.php?page=anishop-mobile-nav&tab=search-box` |
+| 6 | اسلایدر هیرو | `edit.php?post_type=anishop_hero_slide` |
+| 7 | گروه ویژگی‌های آنی | `edit.php?post_type=product&page=ani_gpa_group` |
+
+All seven destinations were confirmed correct by the owner.
+
+### GPA Table Style control
+
+The owner confirmed that **no** GPA Table Style control appears anywhere in the
+Customizer. The `table_style` setting remains exclusively under the GPA admin page's
+**تنظیمات نمایش** (Display Settings) section (D46). This is the expected behavior.
+
+### Issue closure
+
+- The **Phase 3.1 Customizer navigation-guide issue is CLOSED.**
+- **Phase 3.1 is owner-verified and COMPLETE.** The manual-browser-verification items
+  previously marked "NOT PERFORMED" (§12 / §13 / §15 / §17 / §18) are now satisfied by
+  this owner-reported real-browser evidence.

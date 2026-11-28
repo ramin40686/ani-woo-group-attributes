@@ -339,3 +339,172 @@ The narrowly scoped Phase 3.1 follow-up is complete:
 
 **Remaining:** manual browser verification (§12) before the task is considered fully
 verified in the UI.
+
+---
+
+## Addendum: Diagnostic and Corrective Follow-Up (2026-11-29)
+
+**Trigger:** After commit `45ed140`, the owner reported that the Anishop Customizer
+navigation guide was not visible in the Customizer UI. This addendum records the
+diagnosis, the corrective change, and the verification results.
+
+### A1. Root Cause
+
+The display-only navigation-guide control (`Ani_GPA_Customizer_Nav_Control`) was
+registered **without** the `'settings' => false` argument. In WordPress core,
+`WP_Customize_Control::__construct()` defaults the `setting` property to the control's
+ID when no `setting` or `settings` argument is provided. This caused:
+
+1. `WP_Customize_Control::check_capabilities()` to attempt a capability check against a
+   non-existent setting (the control ID `anishop_nav_guide` was treated as a setting ID,
+   which resolved to `null`).
+2. `check_capabilities()` to return `false`.
+3. `WP_Customize_Widgets::prepare_controls()` (and the equivalent for non-widget controls)
+   to **drop the control** from the section's controls array.
+4. The section `anishop_nav_guide` to render with **no controls** — invisible in the
+   Customizer UI.
+
+The panel and section were registered correctly and appeared in the Customizer's data,
+but the control was silently removed during `prepare_controls()`.
+
+### A2. Exact Code Change
+
+**File:** `inc/ani-group-product-attributes/bootstrap.php` (live child theme + snapshot)
+
+**Change 1 — Add `'settings' => false` to the control registration:**
+
+```diff
+ 	// The navigation-guide control (no setting — static guidance only).
++	// 'settings' => false is required: without it, WP_Customize_Control defaults
++	// the setting to the control ID, which resolves to null and makes
++	// check_capabilities() fail — dropping the control in prepare_controls()
++	// and leaving the section empty (invisible in the Customizer UI).
+ 	$wp_customize->add_control(
+ 		new Ani_GPA_Customizer_Nav_Control(
+ 			$wp_customize,
+ 			'anishop_nav_guide',
+ 			array(
+-				'section' => 'anishop_nav_guide',
++				'section'  => 'anishop_nav_guide',
++				'settings' => false,
+ 			)
+ 		)
+ 	);
+```
+
+**Change 2 — Add explicit `tab=mobile-nav` to the first guide URL:**
+
+The first guide link (Mobile Navigation) previously used the base URL without an
+explicit tab parameter. While the `mobile-nav` tab is the default, the URL was made
+explicit for consistency with the other five tab links:
+
+```diff
+ 				array(
+ 					'label' => __( 'نوار پیمایش پایین موبایل', 'anishop' ),
+ 					'path'  => __( 'پیشخوان ← نمایش ← Anishop ← تب نوار پیمایش پایین موبایل', 'anishop' ),
+-					'url'   => $base_url,
++					'url'   => add_query_arg( 'tab', 'mobile-nav', $base_url ),
+ 				),
+```
+
+**Note on URL base:** The Anishop admin page is registered as a `themes.php` submenu
+(`themes.php?page=anishop-mobile-nav`), **not** an `admin.php` page. The `$base_url`
+variable is generated via `admin_url( 'themes.php?page=anishop-mobile-nav' )`, which is
+correct. The report's §9 table listed `admin.php?page=anishop-mobile-nav` — this was a
+documentation error; the actual URLs use `themes.php`.
+
+### A3. Static Verification
+
+| Check | Result |
+|-------|--------|
+| PHP lint (`bootstrap.php`) | ✅ PASS — no syntax errors |
+| Live file matches snapshot | ✅ PASS — byte-identical |
+| `'settings' => false` present in control registration | ✅ PASS |
+| No GPA Table Style Customizer identifiers remain | ✅ PASS — `anishop_gpa_table_style`, `Ani_GPA_Table_Style_Setting`, `Ani_GPA_Table_Style_Control` all absent |
+| All 7 guide URLs use `admin_url()` / `add_query_arg()` | ✅ PASS — no hardcoded hostnames |
+| First URL includes `tab=mobile-nav` | ✅ PASS |
+
+### A4. Runtime Verification (WP-CLI, `--user=1`)
+
+| Check | Result |
+|-------|--------|
+| Panel `anishop` exists | ✅ PASS |
+| Section `anishop_nav_guide` exists and belongs to panel `anishop` | ✅ PASS |
+| Control `anishop_nav_guide` exists and belongs to section `anishop_nav_guide` | ✅ PASS |
+| Control has `settings` = `false` (no persistent setting) | ✅ PASS |
+| `check_capabilities()` returns `true` | ✅ PASS |
+| After `prepare_controls()`, section's controls array is **not empty** | ✅ PASS |
+| Control remains in the prepared hierarchy | ✅ PASS |
+| No GPA Table Style control in Customizer | ✅ PASS |
+
+### A5. Browser Verification (CDP/Headless Chrome)
+
+**Status: ✅ VERIFIED** (via headless Chrome with authenticated session)
+
+A headless Chrome session (CDP protocol) was authenticated with admin cookies and
+navigated to `http://anishop.local/wp-admin/customize.php`. The `wp.customize` API was
+used to expand the `anishop` panel and the `anishop_nav_guide` section.
+
+**Results:**
+
+| Check | Result |
+|-------|--------|
+| Customizer page loads (title: `سفارشی‌سازی: آنی شاپ`) | ✅ PASS |
+| Panel `anishop` present in DOM | ✅ PASS |
+| Section `anishop_nav_guide` (title: `راهنمای تنظیمات`) present in DOM | ✅ PASS |
+| Control `#customize-control-anishop_nav_guide` **visible** in DOM | ✅ PASS |
+| Control renders **7 links** | ✅ PASS |
+| No GPA Table Style control in Customizer DOM | ✅ PASS (0 elements) |
+
+**Visible path:** `Appearance → Customize → Anishop → راهنمای تنظیمات` (Settings Guide)
+
+**All 7 links verified in the rendered DOM:**
+
+| # | Link label (Persian) | Destination URL |
+|---|---------------------|-----------------|
+| 1 | نوار پیمایش پایین موبایل | `themes.php?page=anishop-mobile-nav&tab=mobile-nav` |
+| 2 | نمایش درون‌خطی تغییرات | `themes.php?page=anishop-mobile-nav&tab=inline-variations` |
+| 3 | ویژگی‌های کلیدی | `themes.php?page=anishop-mobile-nav&tab=key-features` |
+| 4 | کانتینر Buy Box | `themes.php?page=anishop-mobile-nav&tab=buy-box` |
+| 5 | باکس جستجو | `themes.php?page=anishop-mobile-nav&tab=search-box` |
+| 6 | اسلایدر هیرو | `edit.php?post_type=anishop_hero_slide` |
+| 7 | گروه ویژگی‌های آنی | `edit.php?post_type=product&page=ani_gpa_group` |
+
+**Screenshot:** `/tmp/gpa_customize_screenshot3.png` (headless Chrome, 1400×900)
+
+**Provenance label:** `[CDP/HEADLESS EVIDENCE — NOT REAL-MOBILE VERIFIED]`
+
+### A6. D46 Integrity Confirmation
+
+| Check | Result |
+|-------|--------|
+| GPA Table Style remains only on the GPA admin page | ✅ PASS |
+| Theme Mod remains `anishop_gpa_settings` | ✅ PASS |
+| Key remains `table_style` | ✅ PASS |
+| Allowed values remain `default`, `minimal`, `boxed` | ✅ PASS |
+| No GPA Table Style control appears in the Customizer | ✅ PASS |
+
+### A7. Owner Manual Verification Steps
+
+For final confirmation in a real browser (the CDP verification is headless evidence,
+not real-mobile verified):
+
+1. Navigate to **Appearance → Customize** in the WordPress admin.
+2. Click the **Anishop** panel in the left sidebar.
+3. Click the **راهنمای تنظیمات** (Settings Guide) section.
+4. Confirm the navigation guide is visible with 7 clickable links.
+5. Click each link and confirm it navigates to the correct admin destination:
+   - Links 1–5: Appearance → Anishop → (respective tab)
+   - Link 6: Hero Slider admin page
+   - Link 7: Products → Group Attributes (GPA) admin page
+6. Confirm **no** GPA Table Style control appears anywhere in the Customizer.
+7. Navigate to **Products → گروه ویژگی‌های آنی** and confirm the Table Style setting
+   is present in the **تنظیمات نمایش** section (not in the Customizer).
+
+### A8. Files Changed (Addendum)
+
+| File | Change |
+|------|--------|
+| `inc/ani-group-product-attributes/bootstrap.php` (live) | Modified — added `'settings' => false` + `tab=mobile-nav` |
+| `snapshots/blocksy-child/inc/ani-group-product-attributes/bootstrap.php` | Synced (matches live) |
+| `reports/2026-11-28-gpa-settings-relocation-and-customizer-guide.md` | Modified — this addendum |

@@ -347,7 +347,7 @@ function ani_gpa_customize_register( $wp_customize ) {
 					array(
 						'label' => __( 'نوار پیمایش پایین موبایل', 'anishop' ),
 						'path'  => __( 'پیشخوان ← نمایش ← Anishop ← تب نوار پیمایش پایین موبایل', 'anishop' ),
-						'url'   => $base_url,
+						'url'   => add_query_arg( 'tab', 'mobile-nav', $base_url ),
 					),
 					array(
 						'label' => __( 'نمایش درون‌خطی تغییرات', 'anishop' ),
@@ -420,12 +420,17 @@ function ani_gpa_customize_register( $wp_customize ) {
 	);
 
 	// The navigation-guide control (no setting — static guidance only).
+	// 'settings' => false is required: without it, WP_Customize_Control defaults
+	// the setting to the control ID, which resolves to null and makes
+	// check_capabilities() fail — dropping the control in prepare_controls()
+	// and leaving the section empty (invisible in the Customizer UI).
 	$wp_customize->add_control(
 		new Ani_GPA_Customizer_Nav_Control(
 			$wp_customize,
 			'anishop_nav_guide',
 			array(
-				'section' => 'anishop_nav_guide',
+				'section'  => 'anishop_nav_guide',
+				'settings' => false,
 			)
 		)
 	);

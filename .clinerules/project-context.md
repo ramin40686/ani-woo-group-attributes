@@ -37,8 +37,8 @@ Let Anishop store admins define reusable **groups** of existing Global WooCommer
 | **1** | Technical investigation: live child-theme architecture, native WooCommerce attribute architecture, reference plugin behavior (PDF + screenshots), options A/B/C. Evidence-based report + recommended architecture. **No implementation.** | **COMPLETE (2026-11-24)** |
 | **1.1** | Decisions finalization + permanent test-environment policy | **COMPLETE (2026-11-24)** |
 | **1.1.1** | Pre-merge finalization | **COMPLETE (2026-11-24)** |
-| **2** | Architecture design and approval (technical architecture, component responsibilities, file structure, PHP/JS/CSS plans, AJAX/REST strategy, security, performance, WooCommerce compatibility, mobile/RTL, testing strategy) | **IN PROGRESS — 2A.1, 2A.2, 2A.3 COMPLETE (2026-11-25); 2B NOT STARTED** |
-| **3** | Full implementation (all mandatory features; incremental; verify each component; isolated in child theme; must not disrupt existing modules) | NOT STARTED |
+| **2** | Architecture design and approval (technical architecture, component responsibilities, file structure, PHP/JS/CSS plans, AJAX/REST strategy, security, performance, WooCommerce compatibility, mobile/RTL, testing strategy) | **COMPLETE (2026-11-25/26)** — 2A.1, 2A.2, 2A.3, 2B all complete |
+| **3** | Full implementation (all mandatory features; incremental; verify each component; isolated in child theme; must not disrupt existing modules) | **IN PROGRESS — 3.1 + 3.2 COMPLETE (owner-approved); 3.3 PENDING** |
 | **4** | Integration and testing in the real Anishop environment (admin CRUD, Product Data → Attributes loading, frontend rendering, RTL, desktop/mobile, variable products, custom attributes, catalog visibility, empty/error states, performance, module compatibility) | NOT STARTED |
 | **5** | Optimization and finalization (remove unused code, optimize assets, security/escaping review, performance review, compatibility, documentation, rollback instructions, final report) | NOT STARTED |
 

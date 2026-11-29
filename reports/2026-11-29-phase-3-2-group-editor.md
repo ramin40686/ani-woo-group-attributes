@@ -372,3 +372,70 @@ valid refs accepted + ordered. The stale-reference behavior from commit `6f44a58
 - Leftover test groups created during testing (17624, 17626, 17627, 17631) — deleted.
 - Temporary diagnostic files in `temp/` — removed after the task.
 - The designated permanent test fixtures (products 13143, 17028) were **not** touched.
+
+---
+
+## Final Owner Review and Approval
+
+**Date:** 2026-11-29
+**Phase status:** **APPROVED / COMPLETE**
+**Final reviewed HEAD:** `1bd190db2b77e37c0c55a1a10d18ac08a66e7ba3`
+
+The project owner has reviewed the Phase 3.2 implementation and the two follow-up
+remediation commits, and formally approves **Phase 3.2 — Group Editor** as
+**APPROVED / COMPLETE**.
+
+### Scope of approval
+
+The approval covers:
+
+- Group management interface and CRUD workflow.
+- Global Attribute picker sourced from WooCommerce Global Attribute definitions.
+- Ordered attribute selection and persistence.
+- Server-side validation and authorization.
+- Empty-group support.
+- Stale Global Attribute reference detection and preservation.
+- Explicit removal of stale references.
+- Rejection of fabricated and cross-group stale references.
+- Safe handling of malformed serialized metadata.
+- Regression checks and live/snapshot consistency evidence.
+
+### Reviewed commits
+
+| Commit | Purpose |
+|--------|---------|
+| `2f1cc02` | Initial Phase 3.2 implementation (group list, meta box, save handler). |
+| `6f44a582da5043f5fe84dfe6fc3a42ed2c2dd9cf` | Stale-reference remediation (flag + preserve + explicit removal). |
+| `1bd190db2b77e37c0c55a1a10d18ac08a66e7ba3` | Malformed serialized metadata remediation (safe unserialization). |
+
+**Final reviewed branch HEAD:** `1bd190db2b77e37c0c55a1a10d18ac08a66e7ba3`.
+
+### Review basis
+
+The owner approval is based on the **independent source review** of the committed
+implementation and the **verification evidence documented in this report**. **No
+implementation changes were required during the final review.**
+
+> **Evidence provenance (preserved, not collapsed):** this report distinguishes three
+> kinds of evidence, and the approval does not merge them:
+> - **Source-level review** — independent reading/auditing of the committed source.
+> - **Runtime tests reported by Cline** — the WP-CLI / browser runtime results recorded in
+>   the sections above (reported by Cline, **not** independently re-run by the reviewer).
+> - **Manual browser verification** — where performed, as noted in the report.
+>
+> The reviewer did **not** independently re-run the live WordPress tests; the runtime
+> results stand as reported by Cline.
+
+### Remaining limitations (carried, not blocking approval)
+
+- **Drag-and-drop is mouse-only:** touch reordering is not supported (desktop admin
+  interaction only).
+- **Malformed-metadata remediation visual review:** the latest malformed-metadata
+  remediation (`1bd190d`) did not receive a separate screenshot-based visual review; it was
+  verified by static checks, `php -l`, and the runtime tests recorded above.
+
+### Phase boundary
+
+Phase 3.2 is now **formally closed and frozen**. Phase 3.3 (Product Data → Attributes
+integration / Load) remains **PENDING** and requires separate, explicit owner authorization
+before it may begin. This approval does **not** authorize Phase 3.3.

@@ -64,12 +64,12 @@ point. It is the single planning artifact that Phase 3.1+ will execute against.
 
 ### 0.4 Relationship to the roadmap phases
 
-| Phase | Objective | Status after this task |
+| Phase | Objective | Current status |
 |-------|-----------|------------------------|
 | Phase 3.0 | Implementation roadmap (this document) | **COMPLETE (2026-11-27)** |
-| Phase 3.1 | Module foundation (CPT, admin menu, config) | NOT STARTED — [OWNER-APPROVAL] |
-| Phase 3.2 | Group editor (admin CRUD + reference validation) | NOT STARTED — [OWNER-APPROVAL] |
-| Phase 3.3 | Product Data → Attributes integration (Load) | NOT STARTED — [OWNER-APPROVAL] |
+| Phase 3.1 | Module foundation (CPT, admin menu, config) | **COMPLETE — OWNER APPROVED** (final commit `b8c70fd`) |
+| Phase 3.2 | Group editor (admin CRUD + reference validation) | **COMPLETE — OWNER APPROVED (2026-11-29)** — final HEAD `1bd190d` |
+| Phase 3.3 | Product Data → Attributes integration (Load) | NOT STARTED — [OWNER-APPROVAL] (pending) |
 | Phase 3.4 | Frontend uniform table styles (CSS-only) | NOT STARTED — [OWNER-APPROVAL] |
 | Phase 3.5 | i18n, asset finalization, module integration & regression | NOT STARTED — [OWNER-APPROVAL] |
 | Phase 4 | Integration and testing in the real Anishop environment | NOT STARTED (unchanged) |
@@ -411,6 +411,11 @@ implementation begins; owner approves the 3.1 result (menu + CPT + config verifi
 
 
 ### 5.2 Phase 3.2 — Group editor (admin CRUD + reference validation)
+
+**Status:** **COMPLETE — OWNER APPROVED (2026-11-29).** Final reviewed HEAD
+`1bd190db2b77e37c0c55a1a10d18ac08a66e7ba3` (initial `2f1cc02`; stale-reference
+remediation `6f44a58`; malformed-metadata remediation `1bd190d`). See
+`reports/2026-11-29-phase-3-2-group-editor.md` → "Final Owner Review and Approval".
 
 **Objective:** build the group administration UI — list all groups, create/edit/delete a
 group, select existing **Global Attribute definitions** to include, and order them with

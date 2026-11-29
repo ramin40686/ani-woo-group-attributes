@@ -2,7 +2,7 @@
 
 Advanced WooCommerce Product Group Attributes manager in the free version of the Blocksy WordPress theme
 
-Project status: **Phase 0, 0.1, 1, 1.1, 1.1.1, 2A.1, 2A.2, 2A.3 complete — Phase 2B and Phase 3 NOT STARTED**
+Project status: **Phase 0, 0.1, 1, 1.1, 1.1.1, 2A.1, 2A.2, 2A.3, 2B complete — Phase 3.1 + 3.2 complete (owner-approved); Phase 3.3 PENDING**
 Project type: WordPress / Blocksy / WooCommerce
 Target website: Anishop
 Target URL: http://anishop.local
@@ -181,7 +181,7 @@ Tasks (all completed):
 
 ### Phase 2 – Architecture Design and Approval
 
-Status: **IN PROGRESS** — sub-phases 2A.1, 2A.2, and 2A.3 complete; 2B not started.
+Status: **COMPLETE** — sub-phases 2A.1, 2A.2, 2A.3, and 2B complete.
 
 Objective: Define the final implementation before coding.
 
@@ -200,8 +200,9 @@ Sub-phase status:
   definitions; Load adds native attribute rows; native rendering; no product meta).
   Supersedes the Phase 2A / 2A.1 / 2A.2 value-selection architecture. Report:
   `reports/2026-11-25-phase-2a-3-native-attribute-template-redesign.md`.
-* **Phase 2B – Runtime Verification:** **NOT STARTED** — will verify the [2B-VERIFY] items
-  in the Phase 2A.3 specification (§17) before Phase 3.
+* **Phase 2B – Runtime Verification:** **COMPLETE (2026-11-26)** — verified the [2B-VERIFY]
+  items in the Phase 2A.3 specification (§17) before Phase 3. Report:
+  `reports/2026-11-26-phase-2b-runtime-verification.md`.
 
 Deliverables:
 
@@ -227,7 +228,7 @@ The preferred approach is the simplest architecture that provides all required f
 
 ### Phase 3 – Full Implementation
 
-Status: NOT STARTED
+Status: **IN PROGRESS** — 3.1 + 3.2 COMPLETE (owner-approved); 3.3 PENDING
 
 Objective: Build the complete WooCommerce Group Product Attributes module.
 

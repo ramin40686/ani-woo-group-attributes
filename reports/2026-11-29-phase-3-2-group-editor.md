@@ -266,6 +266,95 @@ Blocksy Pro reference.
 - The group list **attribute count** now includes stale references (it reflects what is
   actually stored in the group). The admin can open the editor to see which are stale.
 
+## Malformed Serialized Metadata Handling
+
+**Date:** 2026-11-29
+**Scope:** Defensive robustness fix to the deserialization in `ani_gpa_get_group_attributes()`.
+No Phase 3.2 functionality was expanded; the stale-reference preservation rules are unchanged.
+
+### Root cause
+
+`ani_gpa_get_group_attributes()` unserialized a raw string meta value with a bare
+`unserialize( $raw, array( 'allowed_classes' => false ) )`. For malformed input — a
+non-serialized string (e.g. `invalid-data`), a truncated serialized array, a serialized
+scalar, or a serialized object — `unserialize()` emits a PHP warning/notice before
+returning `false`. The result was still handled correctly (an empty array), but the
+warning was an unnecessary side effect on the read path.
+
+### Exact implementation change
+
+A new helper `ani_gpa_safe_unserialize_array( $raw )` was added and is now the only
+unserialization path in `ani_gpa_get_group_attributes()`:
+
+1. **Type guard** — non-string input returns `false` immediately (no `unserialize` call).
+2. **Header check** — only strings beginning with a serialized-array header
+   (`/^a:\d+:\{/`) are candidates. This filters out plain text, serialized scalars
+   (`s:`, `i:`, `b:`, `d:`, `N;`), and serialized objects (`O:`) **before**
+   `unserialize()` is ever called, so no warning is emitted for them.
+3. **Residual safety net** — the header check alone does not guarantee the whole string
+   is well-formed (a truncated array still starts with `a:{count}:{`), so the candidate
+   is unserialized with `@unserialize( $raw, array( 'allowed_classes' => false ) )` and
+   the result is validated with `is_array()`. Object instantiation remains disabled.
+
+The solution does **not** rely solely on `@unserialize()`: the header check is the primary
+defense (most malformed input never reaches `unserialize()`), and `@` is only a residual
+safety net for the truncated-array edge case. The `pa_{slug}` shape validation, the
+valid + stale ordering, the save handler, the stale-preservation exception, the editor
+rendering, the JavaScript, and the CSS are all unchanged.
+
+### Tests
+
+Executed via `wp eval-file` against the live site (administrator user). Two temporary
+diagnostic scripts in gitignored `temp/` (removed after the task):
+`temp/test-malformed-meta.php` (13 cases) and `temp/test-regression.php` (6 cases).
+A custom error handler captured PHP warnings/notices; a test passed only if the expected
+result was returned **and** no unexpected warning/notice occurred (`@`-suppressed
+warnings are treated as expected).
+
+**Malformed-metadata matrix (13/13 PASS):**
+
+| # | Input | Expected | Result |
+|---|-------|----------|--------|
+| 1 | Already-unserialized array (valid refs) [e2e] | Same valid refs, same order | PASS |
+| 2 | Serialized array (valid refs) [helper] | Same valid refs, same order | PASS |
+| 3 | Serialized array (valid + stale) [helper] | Both preserved, same order | PASS |
+| 4 | Malformed string `invalid-data` [helper] | `false`, no warning | PASS |
+| 4b | Malformed string `invalid-data` [e2e] | Empty array, no warning | PASS |
+| 5 | Truncated serialized array [helper] | `false`, no warning | PASS |
+| 5b | Truncated serialized array [e2e] | Empty array, no warning | PASS |
+| 6 | Serialized scalar [helper] | `false` | PASS |
+| 7 | Serialized object [helper] | `false`, no object instantiation | PASS |
+| 8 | Empty metadata [e2e] | Empty array | PASS |
+| 9 | Non-array, non-string (int / null) [helper] | `false` | PASS |
+| 10 | Array with malformed entries [e2e] | Only `pa_{slug}`-shaped strings retained | PASS |
+
+**PHP warning/notice capture:** 0 unexpected warnings/notices across all 13 cases. The
+truncated-array cases emit an `unserialize()` warning that is intentionally suppressed by
+`@` (treated as expected); no other warning/notice was captured.
+
+**Regression (6/6 PASS):** stale-reference preservation; explicit stale-reference removal;
+arbitrary new invalid ref rejected; cross-group stale ref rejected; empty group saved;
+valid refs accepted + ordered. The stale-reference behavior from commit `6f44a58` is intact.
+
+### PHP lint
+
+- Live file `inc/ani-group-product-attributes/admin.php`: **No syntax errors detected.**
+- Snapshot `snapshots/blocksy-child/inc/ani-group-product-attributes/admin.php`: **No
+  syntax errors detected.**
+
+### Snapshot comparison
+
+`cmp` on the live and snapshot `admin.php`: **byte-identical (IDENTICAL).**
+
+### Remaining limitation
+
+- The `@` operator is used as a residual safety net for the truncated-array edge case
+  (a string that starts with a valid `a:{count}:{` header but is cut off mid-structure).
+  This is the only place `@` is used; all other malformed input is rejected by the header
+  check before `unserialize()` is called. A fully warning-free path for truncated input
+  would require a complete serialized-structure parser, which is disproportionate for this
+  defensive fix.
+
 ## Git state
 
 - **Branch:** `feat/phase-3-2-group-editor` (created from the Phase 3.1 HEAD `b8c70fd`).

@@ -112,6 +112,39 @@ function ani_gpa_is_valid_attribute_ref( $ref ) {
 }
 
 /**
+ * Safely unserialize a stored group-attributes meta value.
+ *
+ * Returns the unserialized value only when it is a well-formed serialized
+ * array; otherwise returns false. This distinguishes valid serialized data
+ * from malformed input so that no PHP warning or notice is emitted for
+ * invalid strings, truncated data, serialized scalars, or serialized objects.
+ * Object instantiation is disabled (`allowed_classes => false`).
+ *
+ * @param mixed $raw Raw meta value.
+ * @return array|false Unserialized array, or false when not a valid serialized array.
+ */
+function ani_gpa_safe_unserialize_array( $raw ) {
+	if ( ! is_string( $raw ) ) {
+		return false;
+	}
+
+	// Only strings that begin with a serialized-array header (`a:{count}:{`)
+	// are candidates. This filters out plain text, serialized scalars
+	// (`s:`, `i:`, `b:`, `d:`, `N;`), and serialized objects (`O:`) before
+	// unserialize() is ever called, so no warning is emitted for them.
+	if ( ! preg_match( '/^a:\d+:\{/', $raw ) ) {
+		return false;
+	}
+
+	// The header check alone does not guarantee the whole string is
+	// well-formed (a truncated array still starts with `a:{count}:{`).
+	// Suppress the residual warning and validate the result instead.
+	$data = @unserialize( $raw, array( 'allowed_classes' => false ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- guarded by the header check above.
+
+	return is_array( $data ) ? $data : false;
+}
+
+/**
  * Get a group's ordered Global Attribute references (safe unserialization).
  *
  * Reads `_ani_gpa_group_attributes` and returns every stored reference that has
@@ -121,10 +154,10 @@ function ani_gpa_is_valid_attribute_ref( $ref ) {
  * silently discarded on read — the editor flags them so the admin can remove or
  * replace them. `get_post_meta( ..., true )` auto-unserializes stored arrays, so
  * the value may already be an array; when it is a string it is unserialized
- * safely with `unserialize( $raw, array( 'allowed_classes' => false ) )` (never
- * `maybe_unserialize()`, which permits object instantiation). Entries that are
- * not `pa_{slug}`-shaped strings (malformed data) are excluded safely. Returns
- * an empty array when the meta is absent or not an array.
+ * safely via `ani_gpa_safe_unserialize_array()` (no object instantiation, no
+ * PHP warnings on malformed input). Entries that are not `pa_{slug}`-shaped
+ * strings (malformed data) are excluded safely. Returns an empty array when the
+ * meta is absent, malformed, or not an array.
  *
  * @param int $post_id The group post ID.
  * @return string[] Ordered list of stored `pa_{slug}` references (valid + stale).
@@ -137,12 +170,12 @@ function ani_gpa_get_group_attributes( $post_id ) {
 	}
 
 	// get_post_meta( ..., true ) auto-unserializes stored arrays. If the value
-	// is already an array, use it directly; otherwise unserialize the raw
-	// string safely (no object instantiation).
+	// is already an array, use it directly; otherwise safely unserialize the
+	// raw string (no object instantiation, no warnings on malformed input).
 	if ( is_array( $raw ) ) {
 		$data = $raw;
 	} else {
-		$data = is_string( $raw ) ? unserialize( $raw, array( 'allowed_classes' => false ) ) : false;
+		$data = ani_gpa_safe_unserialize_array( $raw );
 	}
 
 	if ( ! is_array( $data ) ) {

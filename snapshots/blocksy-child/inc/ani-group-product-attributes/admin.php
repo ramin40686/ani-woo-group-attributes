@@ -69,6 +69,22 @@ function ani_gpa_get_available_attributes() {
 }
 
 /**
+ * Check whether a value has the `pa_{slug}` reference shape.
+ *
+ * A reference-shaped value is a string of the shape `pa_{slug}` (lowercase
+ * letters, numbers, hyphens, underscores). This is a pure shape check — it does
+ * NOT verify that the attribute currently exists in the WooCommerce registry.
+ * It is used to distinguish a (possibly stale) stored reference from malformed
+ * data, and to scope the stale-reference preservation exception on save.
+ *
+ * @param mixed $ref The candidate reference.
+ * @return bool True if the value has the `pa_{slug}` shape.
+ */
+function ani_gpa_is_attribute_ref_shape( $ref ) {
+	return is_string( $ref ) && (bool) preg_match( '/^pa_[a-z0-9]+(?:[-_][a-z0-9]+)*$/', $ref );
+}
+
+/**
  * Validate a single Global Attribute reference.
  *
  * A valid reference is a string of the shape `pa_{slug}` (lowercase letters,
@@ -79,12 +95,7 @@ function ani_gpa_get_available_attributes() {
  * @return bool True if the reference is a valid Global Attribute definition.
  */
 function ani_gpa_is_valid_attribute_ref( $ref ) {
-	if ( ! is_string( $ref ) ) {
-		return false;
-	}
-
-	// Shape check: `pa_{slug}`.
-	if ( ! preg_match( '/^pa_[a-z0-9]+(?:[-_][a-z0-9]+)*$/', $ref ) ) {
+	if ( ! ani_gpa_is_attribute_ref_shape( $ref ) ) {
 		return false;
 	}
 
@@ -103,15 +114,20 @@ function ani_gpa_is_valid_attribute_ref( $ref ) {
 /**
  * Get a group's ordered Global Attribute references (safe unserialization).
  *
- * Reads `_ani_gpa_group_attributes` and filters the result to valid `pa_{slug}`
- * strings. `get_post_meta( ..., true )` auto-unserializes stored arrays, so the
- * value may already be an array; when it is a string it is unserialized safely
- * with `unserialize( $raw, array( 'allowed_classes' => false ) )` (never
- * `maybe_unserialize()`, which permits object instantiation). Returns an empty
- * array when the meta is absent, not an array, or contains no valid references.
+ * Reads `_ani_gpa_group_attributes` and returns every stored reference that has
+ * the `pa_{slug}` shape, preserving the original order. This includes references
+ * that are currently valid AND references that have become stale (the attribute
+ * was renamed/deleted since they were saved). Stale references are never
+ * silently discarded on read — the editor flags them so the admin can remove or
+ * replace them. `get_post_meta( ..., true )` auto-unserializes stored arrays, so
+ * the value may already be an array; when it is a string it is unserialized
+ * safely with `unserialize( $raw, array( 'allowed_classes' => false ) )` (never
+ * `maybe_unserialize()`, which permits object instantiation). Entries that are
+ * not `pa_{slug}`-shaped strings (malformed data) are excluded safely. Returns
+ * an empty array when the meta is absent or not an array.
  *
  * @param int $post_id The group post ID.
- * @return string[] Ordered list of valid `pa_{slug}` references.
+ * @return string[] Ordered list of stored `pa_{slug}` references (valid + stale).
  */
 function ani_gpa_get_group_attributes( $post_id ) {
 	$raw = get_post_meta( $post_id, ANI_GPA_GROUP_ATTRIBUTES_META, true );
@@ -133,14 +149,20 @@ function ani_gpa_get_group_attributes( $post_id ) {
 		return array();
 	}
 
-	$valid = array();
+	// Return every stored reference that has the `pa_{slug}` shape, preserving
+	// the original order. This includes currently-valid references AND stale
+	// references (the attribute was renamed/deleted since they were saved).
+	// Stale references are never silently discarded on read — the editor flags
+	// them so the admin can remove or replace them. Entries that are not
+	// `pa_{slug}`-shaped strings (malformed data) are excluded safely.
+	$refs = array();
 	foreach ( $data as $ref ) {
-		if ( is_string( $ref ) && ani_gpa_is_valid_attribute_ref( $ref ) ) {
-			$valid[] = $ref;
+		if ( ani_gpa_is_attribute_ref_shape( $ref ) ) {
+			$refs[] = $ref;
 		}
 	}
 
-	return array_values( $valid );
+	return array_values( $refs );
 }
 
 /**
@@ -328,11 +350,17 @@ function ani_gpa_render_group_meta_box( $post ) {
 
 		<ul class="ani-gpa-attributes" data-ani-gpa-attributes>
 			<?php foreach ( $attributes as $slug ) : ?>
-				<?php $label = isset( $available[ $slug ] ) ? $available[ $slug ] : $slug; ?>
-				<li class="ani-gpa-attribute" draggable="true" data-value="<?php echo esc_attr( $slug ); ?>">
+				<?php
+				$is_stale = ! ani_gpa_is_valid_attribute_ref( $slug );
+				$label    = isset( $available[ $slug ] ) ? $available[ $slug ] : $slug;
+				?>
+				<li class="ani-gpa-attribute<?php echo $is_stale ? ' ani-gpa-attribute--stale' : ''; ?>" draggable="true" data-value="<?php echo esc_attr( $slug ); ?>">
 					<span class="ani-gpa-attribute__handle dashicons dashicons-menu" aria-hidden="true"></span>
 					<span class="ani-gpa-attribute__label"><?php echo esc_html( $label ); ?></span>
 					<code class="ani-gpa-attribute__slug"><?php echo esc_html( $slug ); ?></code>
+					<?php if ( $is_stale ) : ?>
+						<span class="ani-gpa-attribute__stale-warning"><?php esc_html_e( 'This Global Attribute no longer exists or is no longer registered. Remove it, or re-select a valid attribute.', 'anishop' ); ?></span>
+					<?php endif; ?>
 					<input type="hidden" name="ani_gpa_group_attributes[]" value="<?php echo esc_attr( $slug ); ?>">
 					<button type="button" class="ani-gpa-attribute__remove" aria-label="<?php echo esc_attr( __( 'Remove', 'anishop' ) ); ?>"><span class="dashicons dashicons-no-alt"></span></button>
 				</li>
@@ -350,9 +378,19 @@ function ani_gpa_render_group_meta_box( $post ) {
  * Save the group's Global Attribute references.
  *
  * Hooked on `save_post_{ANI_GPA_CPT}`. Flow: nonce check → autosave/revision
- * guards → capability check → read the ordered `pa_{slug}` array → sanitize +
- * validate each entry → de-duplicate → persist the ordered array → set a
- * transient notice for any rejected entries.
+ * guards → capability check → read the group's currently stored references →
+ * read the submitted ordered `pa_{slug}` array → sanitize each entry → accept
+ * valid references and stale references that exactly match a reference already
+ * stored on this group (preservation exception) → reject everything else →
+ * de-duplicate → persist the ordered array → set a transient notice for any
+ * rejected entries.
+ *
+ * The stale-reference preservation exception is narrowly scoped: it applies only
+ * to a reference that (a) fails current validation and (b) exactly matches a
+ * reference already stored on this same group (determined server-side from the
+ * group's stored meta — client-side flags are never trusted). It does not permit
+ * fabricated or foreign `pa_*` references, does not allow a stale reference to be
+ * added to another group, and does not weaken validation for new references.
  *
  * @param int $post_id The group post ID.
  * @return void
@@ -384,6 +422,13 @@ function ani_gpa_save_group_attributes( $post_id ) {
 		return;
 	}
 
+	// Read the group's currently stored references (server-side, pre-save).
+	// Used for the stale-reference preservation exception: a submitted reference
+	// that fails validation but exactly matches a reference already stored on
+	// this group is preserved (the admin has not explicitly removed it). This is
+	// determined server-side — client-side flags are never trusted.
+	$stored_refs = ani_gpa_get_group_attributes( $post_id );
+
 	// Read the submitted ordered references.
 	$raw_refs = isset( $_POST['ani_gpa_group_attributes'] ) && is_array( $_POST['ani_gpa_group_attributes'] )
 		? wp_unslash( $_POST['ani_gpa_group_attributes'] )
@@ -400,7 +445,16 @@ function ani_gpa_save_group_attributes( $post_id ) {
 			continue;
 		}
 
-		if ( ! ani_gpa_is_valid_attribute_ref( $ref ) ) {
+		if ( ani_gpa_is_valid_attribute_ref( $ref ) ) {
+			// Valid reference: accept.
+		} elseif ( in_array( $ref, $stored_refs, true ) ) {
+			// Stale-reference preservation exception: the reference no longer
+			// passes validation, but it exactly matches a reference already
+			// stored on this group. Preserve it (the admin has not explicitly
+			// removed it). A fabricated or foreign `pa_*` reference that is not
+			// stored on this group is rejected below.
+		} else {
+			// Invalid and not a stored reference: reject.
 			if ( ! in_array( $ref, $rejected, true ) ) {
 				$rejected[] = $ref;
 			}

@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-29
 **Branch:** `feat/phase-3-2-group-editor`
-**Status:** Complete (implementation + static checks + runtime tests + regression checks)
+**Status:** Complete (implementation + static checks + runtime tests + regression checks) + **Stale Global Attribute Reference Remediation** (2026-11-29)
 
 ## Scope
 
@@ -43,6 +43,17 @@ Blocksy Companion, or WordPress core files were modified.
 - `snapshots/blocksy-child/inc/ani-group-product-attributes/bootstrap.php`
 - `snapshots/blocksy-child/assets/js/ani-group-product-attributes-admin.js`
 - `snapshots/blocksy-child/assets/css/ani-group-product-attributes-admin.css`
+
+**Stale-reference remediation (2026-11-29) — same files re-modified:**
+- `inc/ani-group-product-attributes/admin.php` — new `ani_gpa_is_attribute_ref_shape()`
+  helper; `ani_gpa_get_group_attributes()` now returns valid + stale refs; meta box renders
+  stale refs with a warning + remove control; save handler adds the server-side
+  stale-preservation exception.
+- `assets/js/ani-group-product-attributes-admin.js` — remove button now uses event
+  delegation (works for server-rendered + picker-added items).
+- `assets/css/ani-group-product-attributes-admin.css` — added `.ani-gpa-attribute--stale`
+  and `.ani-gpa-attribute__stale-warning` styles.
+- Snapshots for the three files above refreshed (byte-identical, verified with `cmp`).
 
 ## Data contract
 
@@ -169,11 +180,99 @@ verified **byte-for-byte identical** via `cmp`:
 - **The picker shows the attribute label + slug** (e.g. `انتخاب رنگ (pa_color)`). The label
   is the WooCommerce attribute label; the slug is shown for clarity.
 
+## Stale Global Attribute Reference Remediation
+
+**Date:** 2026-11-29
+**Scope:** Narrowly scoped remediation of stale Global Attribute reference handling in the
+group editor. No Phase 3.2 functionality was expanded.
+
+### Root cause
+
+`ani_gpa_get_group_attributes()` filtered stored references to **only valid** ones (via
+`ani_gpa_is_valid_attribute_ref()`). A reference whose Global Attribute was renamed or
+deleted (stale) was therefore silently dropped on read → never rendered in the editor →
+not submitted on save → **auto-removed from storage**. This contradicted architecture spec
+§3.3 ("Stale references are not auto-removed… the group editor **flags** stale references
+so the admin can remove or replace them") and roadmap §5.2 B2-8 (stale-reference flagging).
+
+A secondary pre-existing bug: the admin JS attached the remove-button handler only to
+items created via the picker (`createItem()`), not to server-rendered items — so *no*
+initial item (valid or stale) could be removed. This blocked explicit stale-reference
+removal and was fixed as part of this remediation.
+
+### Exact behavioral change
+
+| Aspect | Before | After |
+|--------|--------|-------|
+| Read (`ani_gpa_get_group_attributes`) | Returns only **valid** refs | Returns all stored `pa_{slug}`-shaped refs (**valid + stale**), order preserved |
+| Editor render | Stale refs invisible | Stale refs shown with `ani-gpa-attribute--stale` class, a warning, and a remove control |
+| Save handler | Invalid refs always rejected | Invalid ref **preserved** only if it exactly matches a ref already stored on the same group (server-side); otherwise rejected |
+| Remove button (JS) | Only picker-added items removable | All items removable (event delegation) |
+
+### Preservation rules
+
+- A stale reference is **never silently discarded** on read or render.
+- On save, a submitted reference that fails validation is preserved **only if** it exactly
+  matches a reference already stored on **that same group** (determined server-side from
+  the group's stored meta — client-side flags are never trusted).
+- The exception does **not** permit fabricated or foreign `pa_*` references, does **not**
+  allow a stale ref to be added to another group, and does **not** weaken validation for
+  new references.
+- Original relative order is preserved; de-duplication still applies.
+- An empty submitted array saves an empty group (old refs are not restored).
+
+### Explicit removal behavior
+
+- Each stale entry has a remove control (same as valid entries).
+- Removing a stale entry and saving removes it; unrelated valid entries are unaffected.
+- If the admin does not remove it, saving an otherwise-unchanged group preserves it.
+
+### Tests (server-side save handler + read + render)
+
+Executed via `wp eval-file` against the live site (administrator user). Exact command:
+`wp eval-file /home/ramin/Downloads/woo-group-attributes/temp/test-stale-refs.php --allow-root`
+(the script is a temporary diagnostic in gitignored `temp/`, removed after the task). Test
+fixtures used `GPA TEST — ` prefixed attributes (created, registered, then deleted to become
+stale) and were cleaned up afterward. **21/21 PASS:**
+
+| # | Scenario | Result |
+|---|----------|--------|
+| Setup | 3 valid refs saved in order; test attr deleted → stale | PASS |
+| T1 | Only valid refs → saved + read in order | PASS |
+| T2 | Valid + stale → both visible in original order | PASS |
+| T3 | Stale ref not removed → preserved on save | PASS |
+| T4 | Stale ref explicitly removed → removed after save | PASS |
+| T5 | Stale ref between two valid removed → valid order retained | PASS |
+| T6 | Arbitrary nonexistent `pa_*` → rejected | PASS |
+| T7 | Stale ref submitted to a different group → rejected | PASS |
+| T8 | Duplicate stale ref → no duplicate stored | PASS |
+| T9 | All entries removed → empty array saved | PASS |
+| T10 | Malformed stored data → handled safely, no warnings | PASS |
+| T10b | Non-array meta → empty array | PASS |
+| T11 | Meta box renders stale class + slug + hidden input + warning | PASS |
+
+**Regression (11/11 PASS):** `table_style` Theme Mod intact (D46); all seven customizer-guide
+module files present (D46); group list count includes valid + stale; all 14 existing module
+files present; GPA hooks registered; draft group save works + remains draft (D41); no
+Blocksy Pro reference.
+
+### Remaining limitations
+
+- **Visual verification was HTML-level** (T11 asserts the rendered meta box contains the
+  stale class, warning, slug, and hidden input). A screenshot-based visual pass was not
+  performed in this remediation; the stale-reference rendering is verified structurally.
+- **Drag-and-drop remains mouse-only** (unchanged from Phase 3.2). Touch reordering is not
+  supported.
+- The group list **attribute count** now includes stale references (it reflects what is
+  actually stored in the group). The admin can open the editor to see which are stale.
+
 ## Git state
 
 - **Branch:** `feat/phase-3-2-group-editor` (created from the Phase 3.1 HEAD `b8c70fd`).
 - **`main`:** remains at `2b4b090` (unchanged; no merge performed).
-- **Commits:** focused commits on the feature branch (see commit log).
+- **Commits:** focused commits on the feature branch (see commit log), including the
+  stale-reference remediation commit `fix(phase-3-2): preserve and expose stale attribute
+  references`.
 - **Push:** branch pushed to the remote; local HEAD verified equal to remote HEAD.
 - **Working tree:** clean.
 - **No force-push.** No merge into `main`.

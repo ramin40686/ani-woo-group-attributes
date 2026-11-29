@@ -73,10 +73,6 @@
 		var removeIcon = document.createElement( 'span' );
 		removeIcon.className = 'dashicons dashicons-no-alt';
 		remove.appendChild( removeIcon );
-		remove.addEventListener( 'click', function () {
-			li.remove();
-			refreshEmptyState();
-		} );
 
 		li.appendChild( handle );
 		li.appendChild( labelSpan );
@@ -123,6 +119,28 @@
 			refreshEmptyState();
 		} );
 	}
+
+	// Remove button (event delegation — works for server-rendered items,
+	// including stale references, and for items added via the picker).
+	container.addEventListener( 'click', function ( e ) {
+		var target = e.target;
+		var removeBtn = null;
+		while ( target && target !== container ) {
+			if ( target.classList && target.classList.contains( 'ani-gpa-attribute__remove' ) ) {
+				removeBtn = target;
+				break;
+			}
+			target = target.parentNode;
+		}
+		if ( ! removeBtn ) {
+			return;
+		}
+		var li = removeBtn.parentNode;
+		if ( li && li.classList && li.classList.contains( 'ani-gpa-attribute' ) ) {
+			li.remove();
+			refreshEmptyState();
+		}
+	} );
 
 	// Drag-and-drop reordering (live reorder on dragover).
 	function getDragAfterElement( y ) {

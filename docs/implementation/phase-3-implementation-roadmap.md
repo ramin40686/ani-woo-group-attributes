@@ -444,6 +444,14 @@ drag-and-drop — plus the group save handler with reference validation.
 drag-and-drop ordering), B2-6 (save handler), B2-7 (reference validation), B2-8
 (stale-reference flagging), B2-9 (empty group valid state).
 
+> **Remediation note (2026-11-29):** B2-8 (stale-reference flagging) was completed via a
+> narrowly scoped remediation on `feat/phase-3-2-group-editor`. The original 3.2 read path
+> silently filtered stale references; the remediation makes the group editor **flag** stale
+> references (warning + explicit removal) and the save handler **preserve** a stale reference
+> only when it exactly matches a reference already stored on the same group (server-side).
+> See `reports/2026-11-29-phase-3-2-group-editor.md` → "Stale Global Attribute Reference
+> Remediation".
+
 **Dependencies:** 3.1 (CPT + menu + config).
 
 **Acceptance criteria**

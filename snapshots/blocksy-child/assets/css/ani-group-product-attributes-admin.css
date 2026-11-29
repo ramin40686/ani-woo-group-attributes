@@ -137,6 +137,20 @@
 	color: #8a2424;
 }
 
+/* Stale reference state (Phase 3.2 remediation): a stored reference whose
+ * Global Attribute was renamed/deleted. Flagged, never silently discarded. */
+.ani-gpa-attribute--stale {
+	background: #fcf9e8;
+	border-inline-start: 3px solid #dba617;
+	flex-wrap: wrap;
+}
+
+.ani-gpa-attribute__stale-warning {
+	color: #646970;
+	font-size: 12px;
+	font-style: italic;
+}
+
 .ani-gpa-empty {
 	color: #646970;
 	font-style: italic;

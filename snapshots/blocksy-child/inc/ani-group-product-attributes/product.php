@@ -80,13 +80,53 @@ add_action( 'woocommerce_product_options_attributes', 'ani_gpa_render_product_se
 /**
  * Enqueue the GPA admin JS on the WooCommerce product edit screen.
  *
- * Localizes the REST URL, nonce, product ID, and i18n strings required by the
- * Load functionality.
+ * Handles both the existing-product edit screen (`post.php`) and the new-product
+ * screen (`post-new.php`). On `post-new.php` the product has no persistent ID
+ * yet, so the Load functionality is deferred: the script is enqueued with
+ * `productId = 0` and `isNew = true`, and the JS disables the Load button with
+ * a "save first" message. No REST request is ever sent with an empty or zero
+ * product ID.
  *
  * @param string $hook The current admin page hook suffix.
  * @return void
  */
 function ani_gpa_enqueue_product_assets( $hook ) {
+	// Build the shared i18n strings.
+	$i18n = array(
+		'selectGroup'  => __( 'Please select a group.', 'anishop' ),
+		'loading'      => __( 'Loading…', 'anishop' ),
+		'added'        => __( 'Added: %s', 'anishop' ),
+		'skipped'      => __( 'Skipped (already present): %s', 'anishop' ),
+		'failed'       => __( 'Failed to add: %s', 'anishop' ),
+		'stale'        => __( 'Stale references (not loaded): %s', 'anishop' ),
+		'noneAdded'    => __( 'No new attributes were added (all were already present).', 'anishop' ),
+		'error'        => __( 'Failed to load the group: %s', 'anishop' ),
+		'selectValues' => __( 'Select terms/values for the loaded attributes, then use the native “Save attributes” button.', 'anishop' ),
+		'saveFirst'    => __( 'Save the product first, then load a group.', 'anishop' ),
+	);
+
+	// New product screen (post-new.php): no persistent product ID yet.
+	if ( 'post-new.php' === $hook ) {
+		if ( ! isset( $_GET['post_type'] ) || 'product' !== $_GET['post_type'] ) {
+			return;
+		}
+		wp_enqueue_script( 'ani-group-product-attributes-admin' );
+		wp_enqueue_style( 'ani-group-product-attributes-admin' );
+		wp_localize_script(
+			'ani-group-product-attributes-admin',
+			'aniGpa',
+			array(
+				'restUrl'   => esc_url_raw( rest_url( ANI_GPA_REST_NAMESPACE . '/' ) ),
+				'restNonce' => wp_create_nonce( 'wp_rest' ),
+				'productId' => 0,
+				'isNew'     => true,
+				'i18n'      => $i18n,
+			)
+		);
+		return;
+	}
+
+	// Existing product edit screen (post.php).
 	if ( 'post.php' !== $hook ) {
 		return;
 	}
@@ -108,19 +148,11 @@ function ani_gpa_enqueue_product_assets( $hook ) {
 		'ani-group-product-attributes-admin',
 		'aniGpa',
 		array(
-			'restUrl'    => esc_url_raw( rest_url( ANI_GPA_REST_NAMESPACE . '/' ) ),
-			'restNonce'  => wp_create_nonce( 'wp_rest' ),
-			'productId'  => $post_id,
-			'i18n'       => array(
-				'selectGroup'  => __( 'Please select a group.', 'anishop' ),
-				'loading'      => __( 'Loading…', 'anishop' ),
-				'added'        => __( 'Added: %s', 'anishop' ),
-				'skipped'      => __( 'Skipped (already present): %s', 'anishop' ),
-				'stale'        => __( 'Stale references (not loaded): %s', 'anishop' ),
-				'noneAdded'    => __( 'No new attributes were added (all were already present).', 'anishop' ),
-				'error'        => __( 'Failed to load the group: %s', 'anishop' ),
-				'selectValues' => __( 'Select terms/values for the loaded attributes, then use the native “Save attributes” button.', 'anishop' ),
-			),
+			'restUrl'   => esc_url_raw( rest_url( ANI_GPA_REST_NAMESPACE . '/' ) ),
+			'restNonce' => wp_create_nonce( 'wp_rest' ),
+			'productId' => $post_id,
+			'isNew'     => false,
+			'i18n'      => $i18n,
 		)
 	);
 }
@@ -159,8 +191,10 @@ add_action( 'rest_api_init', 'ani_gpa_register_rest_routes' );
  * Permission callback for the Load REST route.
  *
  * Validates the `product_id` parameter in the D45 order: (1) required, (2)
- * positive integer, (3) the referenced product exists, (4) it is a valid
- * WooCommerce product, (5) `current_user_can( 'edit_product', $product_id )`.
+ * strictly a positive integer (rejects decimals, scientific notation, zero,
+ * negatives, arrays, objects, and non-numeric strings), (3) the referenced
+ * product exists, (4) it is a valid WooCommerce product, (5)
+ * `current_user_can( 'edit_product', $product_id )`.
  * The product is validated **before** the capability check.
  *
  * @param WP_REST_Request $request The request.
@@ -173,11 +207,26 @@ function ani_gpa_rest_group_attributes_permission( $request ) {
 		return new WP_Error( 'ani_gpa_missing_product_id', __( 'The product_id parameter is required.', 'anishop' ), array( 'status' => 400 ) );
 	}
 
-	// 2. positive integer.
-	if ( ! is_numeric( $product_id ) || (int) $product_id <= 0 ) {
+	// 2. strictly a positive integer.
+	//    Reject: decimals (12.5), scientific notation (1e2), zero, negatives,
+	//    arrays, objects, booleans, floats, and non-numeric strings.
+	if ( is_int( $product_id ) ) {
+		if ( $product_id <= 0 ) {
+			return new WP_Error( 'ani_gpa_invalid_product_id', __( 'The product_id parameter must be a positive integer.', 'anishop' ), array( 'status' => 400 ) );
+		}
+	} elseif ( is_string( $product_id ) ) {
+		// Must be a string of one or more ASCII digits only (no sign, no dot, no exponent).
+		if ( ! preg_match( '/^[0-9]+$/', $product_id ) ) {
+			return new WP_Error( 'ani_gpa_invalid_product_id', __( 'The product_id parameter must be a positive integer.', 'anishop' ), array( 'status' => 400 ) );
+		}
+		$product_id = (int) $product_id;
+		if ( $product_id <= 0 ) {
+			return new WP_Error( 'ani_gpa_invalid_product_id', __( 'The product_id parameter must be a positive integer.', 'anishop' ), array( 'status' => 400 ) );
+		}
+	} else {
+		// Arrays, objects, floats, booleans, etc.
 		return new WP_Error( 'ani_gpa_invalid_product_id', __( 'The product_id parameter must be a positive integer.', 'anishop' ), array( 'status' => 400 ) );
 	}
-	$product_id = (int) $product_id;
 
 	// 3. the referenced product exists.
 	$post = get_post( $product_id );

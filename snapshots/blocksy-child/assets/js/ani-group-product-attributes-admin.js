@@ -204,6 +204,15 @@
 	 * metadata is written; the product's native `_product_attributes` is the
 	 * single source of truth (D30).
 	 *
+	 * On the new-product screen (`post-new.php`), the product has no persistent
+	 * ID yet. The Load button is disabled with a "save first" message, and no
+	 * REST request is sent with an empty or zero product ID.
+	 *
+	 * Partial-failure policy: if an individual row insertion fails, the
+	 * remaining attributes are still attempted (continue-on-failure). The
+	 * status message reports added, skipped, and failed attributes separately.
+	 * The Load button is always restored to its usable state.
+	 *
 	 * @param {HTMLElement} productLoad The `.ani-gpa-product-load` container.
 	 */
 	function initProductLoad( productLoad ) {
@@ -221,6 +230,18 @@
 		var $select = $( '#ani-gpa-product-load-select' );
 		var $loadBtn = $( '#ani-gpa-product-load-btn' );
 		var $status = $( '#ani-gpa-product-load-status' );
+
+		// New product screen: no persistent product ID yet. Disable Load.
+		if ( gpa.isNew || ! gpa.productId || 0 === gpa.productId ) {
+			$loadBtn.prop( 'disabled', true );
+			$toggle.on( 'change', function () {
+				$controls.toggle( this.checked );
+				if ( this.checked ) {
+					$status.text( i18n.saveFirst || 'Save the product first, then load a group.' );
+				}
+			} );
+			return;
+		}
 
 		// Toggle reveal/hide of the group selector and Load button (D37).
 		$toggle.on( 'change', function () {
@@ -248,40 +269,74 @@
 		/**
 		 * Replicate the native `show_and_hide_controls` for a new attribute row.
 		 *
+		 * Uses the same selectors as the native WooCommerce implementation:
+		 * `select#product-type`, `input#_virtual`, `input#_downloadable`.
+		 *
 		 * @param {jQuery} $row The new attribute row.
 		 */
 		function showAndHideControls( $row ) {
-			var product_type = $( '#product-type' ).val();
-			var is_virtual = $( 'input#virtual' ).is( ':checked' );
-			var is_downloadable = $( 'input#downloadable' ).is( ':checked' );
+			var product_type = $( 'select#product-type' ).val();
+			var is_virtual = $( 'input#_virtual:checked' ).length;
+			var is_downloadable = $( 'input#_downloadable:checked' ).length;
 
-			$( '.show_if_variable', $row ).toggle( 'variable' === product_type );
-			$( '.hide_if_variable', $row ).toggle( 'variable' !== product_type );
-			$( '.show_if_downloadable', $row ).toggle( is_downloadable );
-			$( '.hide_if_downloadable', $row ).toggle( ! is_downloadable );
-			$( '.show_if_virtual', $row ).toggle( is_virtual );
-			$( '.hide_if_virtual', $row ).toggle( ! is_virtual );
+			// Show all, then hide based on rules (mirrors native logic).
+			var hide_classes = '.hide_if_downloadable, .hide_if_virtual';
+			var show_classes = '.show_if_downloadable, .show_if_virtual';
 
 			if ( wc.product_types ) {
-				$.each( wc.product_types, function ( key ) {
-					$( '.show_if_' + key, $row ).toggle( key === product_type );
-					$( '.hide_if_' + key, $row ).toggle( key !== product_type );
+				$.each( wc.product_types, function ( index, value ) {
+					hide_classes = hide_classes + ', .hide_if_' + value;
+					show_classes = show_classes + ', .show_if_' + value;
 				} );
 			}
+
+			$( hide_classes, $row ).show();
+			$( show_classes, $row ).hide();
+
+			if ( is_downloadable ) {
+				$( '.show_if_downloadable', $row ).show();
+			}
+			if ( is_virtual ) {
+				$( '.show_if_virtual', $row ).show();
+			}
+			$( '.show_if_' + product_type, $row ).show();
+
+			if ( is_downloadable ) {
+				$( '.hide_if_downloadable', $row ).hide();
+			}
+			if ( is_virtual ) {
+				$( '.hide_if_virtual', $row ).hide();
+			}
+			$( '.hide_if_' + product_type, $row ).hide();
 		}
 
 		/**
 		 * Replicate the native `update_attribute_row_indexes`.
+		 *
+		 * Uses `$(el).index('.product_attributes .woocommerce_attribute')` to
+		 * compute the position, matching the native implementation exactly.
 		 */
 		function updateAttributeRowIndexes() {
 			$( '.product_attributes .woocommerce_attribute' ).each( function ( index, el ) {
-				$( '.attribute_position', el ).val( index );
+				$( '.attribute_position', el ).val(
+					parseInt( $( el ).index( '.product_attributes .woocommerce_attribute' ), 10 )
+				);
 			} );
 		}
 
 		/**
 		 * Add a native attribute row via the native `woocommerce_add_attribute`
 		 * AJAX action. The row is structurally identical to a native row (D29).
+		 *
+		 * Post-insertion steps mirror the native `add_attribute_to_list`:
+		 * 1. Append to `#product_attributes .product_attributes`.
+		 * 2. `show_and_hide_controls` (product-type-dependent visibility).
+		 * 3. `wc-enhanced-select-init` (Select2 initialization).
+		 * 4. `update_attribute_row_indexes` (attribute_position hidden inputs).
+		 * 5. Toggle expansion (click the row's h3).
+		 * 6. Trigger `woocommerce_added_attribute` on document.body.
+		 * 7. `jQuery.maybe_disable_save_button()` (save-button state refresh).
+		 * 8. Disable the attribute in the search dropdown.
 		 *
 		 * @param {string} taxonomy The `pa_{slug}` taxonomy.
 		 * @param {Function} callback Called with `true` on success, `false` on failure.
@@ -293,7 +348,7 @@
 				url: wc.ajax_url,
 				data: {
 					action: 'woocommerce_add_attribute',
-					product_type: $( '#product-type' ).val(),
+					product_type: $( 'select#product-type' ).val(),
 					taxonomy: taxonomy,
 					i: i,
 					security: wc.add_attribute_nonce
@@ -306,8 +361,8 @@
 					updateAttributeRowIndexes();
 					$row.find( 'h3' ).trigger( 'click' );
 					$( document.body ).trigger( 'woocommerce_added_attribute' );
-					if ( $.fn.maybe_disable_save_button ) {
-						$.fn.maybe_disable_save_button();
+					if ( typeof jQuery.maybe_disable_save_button === 'function' ) {
+						jQuery.maybe_disable_save_button();
 					}
 					disableInAttributeSearch( taxonomy );
 					callback( true );
@@ -324,6 +379,12 @@
 			var groupId = $select.val();
 			if ( ! groupId ) {
 				$status.text( i18n.selectGroup || 'Please select a group.' );
+				return;
+			}
+
+			// Guard: never send a REST request with an empty or zero product ID.
+			if ( ! gpa.productId || 0 === gpa.productId ) {
+				$status.text( i18n.saveFirst || 'Save the product first, then load a group.' );
 				return;
 			}
 
@@ -358,21 +419,29 @@
 
 				var added = [];
 				var skipped = [];
+				var failed = [];
 
 				// Insert new rows sequentially in group order.
+				// Policy: continue-on-failure. If an individual insertion fails,
+				// the remaining attributes are still attempted.
 				function insertNext( index ) {
 					if ( index >= attributes.length ) {
-						// Done.
+						// Done: report results.
 						if ( added.length > 0 ) {
 							statusParts.push( ( i18n.added || 'Added: %s' ).replace( '%s', added.join( ', ' ) ) );
 						}
 						if ( skipped.length > 0 ) {
 							statusParts.push( ( i18n.skipped || 'Skipped (already present): %s' ).replace( '%s', skipped.join( ', ' ) ) );
 						}
-						if ( added.length === 0 && skipped.length === 0 ) {
+						if ( failed.length > 0 ) {
+							statusParts.push( ( i18n.failed || 'Failed to add: %s' ).replace( '%s', failed.join( ', ' ) ) );
+						}
+						if ( added.length === 0 && skipped.length === 0 && failed.length === 0 ) {
 							statusParts.push( i18n.noneAdded || 'No new attributes were added (all were already present).' );
 						}
-						statusParts.push( i18n.selectValues || 'Select terms/values for the loaded attributes, then use the native “Save attributes” button.' );
+						if ( added.length > 0 ) {
+							statusParts.push( i18n.selectValues || 'Select terms/values for the loaded attributes, then use the native “Save attributes” button.' );
+						}
 						$status.text( statusParts.join( ' ' ) );
 						$loadBtn.prop( 'disabled', false );
 						return;
@@ -389,6 +458,8 @@
 						if ( success ) {
 							added.push( attr.name );
 							existingTaxonomies[ attr.taxonomy ] = true;
+						} else {
+							failed.push( attr.name );
 						}
 						insertNext( index + 1 );
 					} );

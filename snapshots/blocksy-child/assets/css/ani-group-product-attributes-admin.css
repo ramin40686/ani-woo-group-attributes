@@ -32,3 +32,112 @@
 	color: #646970;
 	font-size: 12px;
 }
+
+/* Group list (Section A, Phase 3.2). */
+.ani-gpa-list__actions {
+	margin-bottom: 12px;
+}
+
+.ani-gpa-list {
+	margin-bottom: 16px;
+}
+
+.ani-gpa-list__sep {
+	margin: 0 6px;
+	color: #c3c4c7;
+}
+
+.ani-gpa-list__delete {
+	color: #b32d2e;
+}
+
+.ani-gpa-list__delete:hover {
+	color: #8a2424;
+}
+
+.ani-gpa-list__pagination {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-top: 12px;
+}
+
+.ani-gpa-list__page-info {
+	color: #646970;
+}
+
+/* Group editor meta box (Phase 3.2). */
+.ani-gpa-editor__notice {
+	margin: 0 0 12px;
+}
+
+.ani-gpa-picker {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 16px;
+}
+
+.ani-gpa-picker__select {
+	flex: 1;
+	max-width: 420px;
+}
+
+.ani-gpa-attributes {
+	margin: 0 0 12px;
+	padding: 0;
+	list-style: none;
+	border: 1px solid #e1e8ed;
+	border-radius: 4px;
+}
+
+.ani-gpa-attribute {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 8px 12px;
+	background: #fff;
+	border-bottom: 1px solid #e1e8ed;
+	cursor: grab;
+}
+
+.ani-gpa-attribute:last-child {
+	border-bottom: none;
+}
+
+.ani-gpa-attribute--dragging {
+	opacity: 0.5;
+	background: #f2f5f7;
+}
+
+.ani-gpa-attribute__handle {
+	color: #9aa5b1;
+	cursor: grab;
+}
+
+.ani-gpa-attribute__label {
+	flex: 1;
+	font-weight: 500;
+}
+
+.ani-gpa-attribute__slug {
+	color: #646970;
+	font-size: 12px;
+}
+
+.ani-gpa-attribute__remove {
+	border: none;
+	background: none;
+	cursor: pointer;
+	color: #b32d2e;
+	padding: 4px;
+}
+
+.ani-gpa-attribute__remove:hover {
+	color: #8a2424;
+}
+
+.ani-gpa-empty {
+	color: #646970;
+	font-style: italic;
+}

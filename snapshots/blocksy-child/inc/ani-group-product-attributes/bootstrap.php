@@ -26,6 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/admin.php';
 
 /**
  * Register the `ani_gpa_group` CPT.
@@ -194,11 +195,9 @@ function ani_gpa_render_group_list() {
 			<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Display settings saved.', 'anishop' ); ?></p></div>
 		<?php endif; ?>
 
-		<!-- Section A: Group management (placeholder — Phase 3.2). -->
+		<!-- Section A: Group management (Phase 3.2). -->
 		<h2><?php esc_html_e( 'گروه‌های ویژگی', 'anishop' ); ?></h2>
-		<div class="ani-gpa-section">
-			<p><?php esc_html_e( 'The group management interface is under construction (Phase 3.2).', 'anishop' ); ?></p>
-		</div>
+		<?php ani_gpa_render_group_management(); ?>
 
 		<!-- Section B: Display settings. -->
 		<h2><?php esc_html_e( 'تنظیمات نمایش', 'anishop' ); ?></h2>
@@ -486,26 +485,52 @@ function ani_gpa_register_admin_assets() {
 add_action( 'admin_enqueue_scripts', 'ani_gpa_register_admin_assets' );
 
 /**
- * Enqueue the GPA admin CSS on the GPA admin page only.
+ * Check if the current admin screen is the GPA group edit/new screen.
  *
- * The admin CSS provides the minimal, functional styling for the two
- * independently-saved sections (D46). It is enqueued only on the GPA admin page
- * (no other admin screen, no frontend).
+ * @param string $hook Current admin page hook.
+ * @return bool True if the screen is the GPA group edit/new screen.
+ */
+function ani_gpa_is_group_edit_screen( $hook ) {
+	if ( ! in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) {
+		return false;
+	}
+
+	if ( 'post.php' === $hook && isset( $_GET['post'] ) ) {
+		$post_type = get_post_type( absint( $_GET['post'] ) );
+	} elseif ( 'post-new.php' === $hook && isset( $_GET['post_type'] ) ) {
+		$post_type = sanitize_key( wp_unslash( $_GET['post_type'] ) );
+	} else {
+		return false;
+	}
+
+	return ANI_GPA_CPT === $post_type;
+}
+
+/**
+ * Enqueue the GPA admin assets.
+ *
+ * The CSS is loaded on the GPA admin page and the group edit/new screen; the
+ * editor JS (picker + drag-and-drop) is loaded only on the group edit/new
+ * screen. The handles are registered by `ani_gpa_register_admin_assets()`.
  *
  * @param string $hook Current admin page hook.
  * @return void
  */
 function ani_gpa_enqueue_admin_assets( $hook ) {
-	if ( 'product_page_ani_gpa_group' !== $hook ) {
+	$is_gpa_page = ( 'product_page_ani_gpa_group' === $hook );
+	$is_gpa_edit = ani_gpa_is_group_edit_screen( $hook );
+
+	if ( ! $is_gpa_page && ! $is_gpa_edit ) {
 		return;
 	}
 
-	wp_enqueue_style(
-		'ani-group-product-attributes-admin',
-		get_stylesheet_directory_uri() . '/assets/css/ani-group-product-attributes-admin.css',
-		array(),
-		ani_gpa_asset_version( get_stylesheet_directory() . '/assets/css/ani-group-product-attributes-admin.css' )
-	);
+	// CSS on both the list page and the edit screen.
+	wp_enqueue_style( 'ani-group-product-attributes-admin' );
+
+	// JS only on the edit screen (picker + drag-and-drop).
+	if ( $is_gpa_edit ) {
+		wp_enqueue_script( 'ani-group-product-attributes-admin' );
+	}
 }
 add_action( 'admin_enqueue_scripts', 'ani_gpa_enqueue_admin_assets' );
 

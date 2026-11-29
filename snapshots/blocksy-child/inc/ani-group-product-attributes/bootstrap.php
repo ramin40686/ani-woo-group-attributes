@@ -27,6 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/admin.php';
+require_once __DIR__ . '/product.php';
 
 /**
  * Register the `ani_gpa_group` CPT.
@@ -470,7 +471,7 @@ function ani_gpa_register_admin_assets() {
 	wp_register_script(
 		'ani-group-product-attributes-admin',
 		get_stylesheet_directory_uri() . '/assets/js/ani-group-product-attributes-admin.js',
-		array(),
+		array( 'jquery' ),
 		ani_gpa_asset_version( $dir . '/assets/js/ani-group-product-attributes-admin.js' ),
 		true
 	);

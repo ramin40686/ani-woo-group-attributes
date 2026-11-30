@@ -173,7 +173,7 @@ number and string.
 Method: headless Chrome 158 driven over CDP. Logged in by submitting `wp-login.php`
 (owner-supplied credentials) so WordPress set the auth cookie natively. Console errors,
 uncaught exceptions, and network requests were captured per screen. Full JSON:
-`/tmp/gpa_verify_report.json` (temporary, outside the repo).
+`temp/gpa-3-3-remediation-cdp.json` (gitignored, workspace `temp/`).
 
 ### Login
 

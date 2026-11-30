@@ -156,7 +156,12 @@ function ani_gpa_enqueue_product_assets( $hook ) {
 		)
 	);
 }
-add_action( 'admin_enqueue_scripts', 'ani_gpa_enqueue_product_assets' );
+// Priority 20: must run AFTER `ani_gpa_register_admin_assets` (priority 10,
+// registered in bootstrap.php) so the script/style handles exist before
+// `wp_enqueue_script()` / `wp_localize_script()` are called. Localizing an
+// unregistered handle is silently dropped by WP_Scripts::add_data(), which
+// would leave `window.aniGpa` undefined at runtime.
+add_action( 'admin_enqueue_scripts', 'ani_gpa_enqueue_product_assets', 20 );
 
 /**
  * Register the Load REST route.

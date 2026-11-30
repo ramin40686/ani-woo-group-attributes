@@ -204,9 +204,12 @@
 	 * metadata is written; the product's native `_product_attributes` is the
 	 * single source of truth (D30).
 	 *
-	 * On the new-product screen (`post-new.php`), the product has no persistent
-	 * ID yet. The Load button is disabled with a "save first" message, and no
-	 * REST request is sent with an empty or zero product ID.
+	 * Load-button activation is identical for new and existing products: it
+	 * depends only on the group selection (disabled when no group is selected,
+	 * enabled when a valid published group is selected). On the new-product
+	 * screen (`post-new.php`) the product has no persistent ID yet, so clicking
+	 * Load shows a "save first" message and no REST request is sent with an
+	 * empty or zero product ID.
 	 *
 	 * Partial-failure policy: if an individual row insertion fails, the
 	 * remaining attributes are still attempted (continue-on-failure). The
@@ -231,22 +234,29 @@
 		var $loadBtn = $( '#ani-gpa-product-load-btn' );
 		var $status = $( '#ani-gpa-product-load-status' );
 
-		// New product screen: no persistent product ID yet. Disable Load.
-		if ( gpa.isNew || ! gpa.productId || 0 === gpa.productId ) {
-			$loadBtn.prop( 'disabled', true );
-			$toggle.on( 'change', function () {
-				$controls.toggle( this.checked );
-				if ( this.checked ) {
-					$status.text( i18n.saveFirst || 'Save the product first, then load a group.' );
-				}
-			} );
-			return;
+		/**
+		 * Enable/disable the Load button based on the group selection.
+		 *
+		 * A non-empty selection is a valid published group (the server only
+		 * renders published groups, D41). This UI activation is identical for
+		 * new and existing products — it depends only on the selection, never
+		 * on whether the product has a persistent ID.
+		 */
+		function refreshLoadButton() {
+			$loadBtn.prop( 'disabled', ! $select.val() );
 		}
+
+		// Initial state: no group selected, so Load is disabled.
+		refreshLoadButton();
 
 		// Toggle reveal/hide of the group selector and Load button (D37).
 		$toggle.on( 'change', function () {
 			$controls.toggle( this.checked );
 		} );
+
+		// Enable Load when a valid group is selected; disable it when the
+		// selection is cleared. Identical for new and existing products.
+		$select.on( 'change', refreshLoadButton );
 
 		/**
 		 * Update the disabled-items data on the global-attribute search dropdown
@@ -383,7 +393,11 @@
 			}
 
 			// Guard: never send a REST request with an empty or zero product ID.
-			if ( ! gpa.productId || 0 === gpa.productId ) {
+			// `wp_localize_script` may serialize the PHP int as a JS string
+			// (e.g. "0"), so normalize with parseInt before comparing. A
+			// falsy/NaN/non-positive ID means the product is not saved yet.
+			var pid = parseInt( gpa.productId, 10 );
+			if ( ! pid || isNaN( pid ) || pid <= 0 ) {
 				$status.text( i18n.saveFirst || 'Save the product first, then load a group.' );
 				return;
 			}
@@ -443,7 +457,7 @@
 							statusParts.push( i18n.selectValues || 'Select terms/values for the loaded attributes, then use the native “Save attributes” button.' );
 						}
 						$status.text( statusParts.join( ' ' ) );
-						$loadBtn.prop( 'disabled', false );
+						refreshLoadButton();
 						return;
 					}
 
@@ -474,7 +488,7 @@
 					message = ( i18n.error || 'Failed to load the group: %s' ).replace( '%s', jqXHR.status );
 				}
 				$status.text( message );
-				$loadBtn.prop( 'disabled', false );
+				refreshLoadButton();
 			} );
 		} );
 	}

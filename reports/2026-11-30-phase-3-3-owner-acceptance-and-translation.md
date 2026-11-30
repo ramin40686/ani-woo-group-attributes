@@ -147,6 +147,14 @@ byte-identical for all three files (verified with `diff -q` / `cmp`).
 - **Real-mobile not verified** — all evidence is desktop; no mobile-specific behavior is
   introduced by a label-string change.
 
+## Commits
+
+- `33e5da306e5e37bb10b8912bb1de31c3822a3e76` — fix: rename GPA load checkbox label to
+  "Use an attribute group" + record Phase 3.3 owner acceptance (this task's changes:
+  `product.php`, `fa_IR.po`, `fa_IR.mo`, this report, `memory-bank.md`, and the
+  targeted-remediation status pointer).
+
+
 ## Final Status
 
 - **Phase 3.3: OWNER-ACCEPTED / COMPLETE.**

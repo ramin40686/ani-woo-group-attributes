@@ -594,13 +594,43 @@ before 3.4/3.5 proceed.
 applied **CSS-only** to the native `shop_attributes` table, uniformly to **all** product
 attributes regardless of source.
 
+**Approved visual specifications (owner-approved 2026-11-30)**
+
+The owner reviewed the actual Default Additional Information table and approved the
+following visual specifications. These are the **authoritative** implementation and
+acceptance criteria for the three styles [DECISION D42]. The design references the house
+palette (Vazirmatn; accent `#2872FA`; border-radius reference 2px / 4px; flat, no shadows).
+
+- **`default`**
+  - Preserve the native WooCommerce/Blocksy appearance **exactly**.
+  - **No** GPA frontend CSS is enqueued; **no** GPA-specific visual modifications.
+  - Existing alternating row backgrounds, native borders, cell separators, typography,
+    spacing, and layout remain **unchanged**.
+- **`minimal`**
+  - Uniform **white** background for the table and its rows (removes the native
+    alternating row backgrounds).
+  - **No** vertical cell dividers (removes the native vertical grid lines).
+  - **No** outer table border.
+  - **Very subtle** horizontal separators between rows.
+  - **Semibold** attribute labels; **regular-weight** attribute values.
+  - **Increased** vertical cell padding for a cleaner, more spacious appearance.
+  - **No** shadows, **no** rounded corners.
+  - The visual distinction from `default` must be **clear**: `minimal` removes the
+    alternating backgrounds and the vertical grid lines.
+- **`boxed`**
+  - Each attribute row appears as an **independent visual box**.
+  - **White** background.
+  - **Thin** border around each row.
+  - **4px** border radius.
+  - **Visible** spacing between rows.
+  - **No** internal vertical divider between label and value.
+  - **Appropriate** cell padding.
+  - **No** shadows.
+
 **Scope**
-- **Visual specifications** for `minimal` and `boxed` (defined and documented **before**
-  final CSS, within the house palette) [DECISION D42].
-- **`default`**: the native WooCommerce/Blocksy appearance; **no** GPA-specific CSS is
-  enqueued.
-- **`minimal`**: a lightweight, visually simplified presentation.
-- **`boxed`**: a clearly bordered/boxed presentation.
+- **Visual specifications**: the owner-approved specifications in the "Approved visual
+  specifications" subsection above are the authoritative design for `default` / `minimal` /
+  `boxed` [DECISION D42].
 - **Mechanism (CSS-only)** [DECISION D42]:
   - A `body` class (e.g. `ani-gpa-style-{style}`) added via a `body_class` filter when the
     style is not `default`.
@@ -625,18 +655,44 @@ implementation); 3.3 (real loaded attributes to style — required only for end-
 **verification**, not for CSS development; see §5 intro).
 
 **Acceptance criteria**
-1. `default` enqueues **no** GPA CSS and the table looks exactly native.
-2. `minimal` and `boxed` each apply their documented visual spec, **uniformly** to all
-   attributes (Global + Custom, loaded + manual).
-3. The mechanism is **CSS-only**: no PHP render change, no template override, no frontend
-   JS, no duplicate attribute table, no group heading.
-4. The `body` class is added only for non-`default` styles; the CSS is enqueued only for
-   non-`default` styles.
-5. The style respects the house palette (Vazirmatn, accent `#2872FA`, radii 2/4px, flat)
-   and RTL.
-6. Selectors are scoped to the native `shop_attributes` table and do not leak to other
-   tables [3-VERIFY R5].
-7. `persian-woocommerce` coexists with the styled table [3-VERIFY R6].
+
+*Per-style (each verified by screenshot comparison against the approved spec above):*
+
+1. **`default`** — enqueues **no** GPA CSS (network inspection); the table is exactly the
+   native WooCommerce/Blocksy appearance (alternating row backgrounds, native borders, cell
+   separators, typography, spacing, and layout all unchanged).
+2. **`minimal`** — uniform white background (no alternating row backgrounds); no vertical
+   cell dividers; no outer table border; very subtle horizontal row separators; semibold
+   labels; regular-weight values; increased vertical cell padding; no shadows; no rounded
+   corners.
+3. **`boxed`** — each row is an independent box with a white background, a thin border,
+   4px border radius, visible spacing between rows, no internal vertical divider between
+   label and value, appropriate cell padding, and no shadows.
+
+*Uniformity and mechanism:*
+
+4. Each style applies **uniformly** to **all** attributes (Global + Custom, GPA-loaded +
+   manual) — the appearance must not depend on group membership or provenance [DECISION D34].
+5. The mechanism is **CSS-only**: no PHP render change, no template override, no frontend
+   JS, no duplicate attribute table, no group heading [DECISION D42].
+6. The `body` class is added only for non-`default` styles; the CSS is enqueued only for
+   non-`default` styles (never for `default`).
+7. Selectors are scoped **exclusively** to the native
+   `.woocommerce-product-attributes.shop_attributes` table and do not leak to other tables
+   [3-VERIFY R5].
+
+*Comparison (distinctness):*
+
+8. **`minimal` is visibly different from `default`** (the alternating backgrounds and the
+   vertical grid lines are removed).
+9. **`boxed` is visibly distinct from both `default` and `minimal`** (independent bordered
+   boxes with 4px radius and inter-row spacing).
+
+*Compatibility:*
+
+10. The style respects the house palette (Vazirmatn, accent `#2872FA`, radii 2/4px, flat)
+    and RTL.
+11. `persian-woocommerce` coexists with the styled table [3-VERIFY R6].
 
 **Verification steps**
 - Static: `php -l`; confirm no frontend JS enqueue; confirm conditional enqueue logic;
@@ -656,10 +712,10 @@ implementation); 3.3 (real loaded attributes to style — required only for end-
 - No "View Attribute" button (D36).
 - No i18n file generation (3.5).
 
-**Owner approval point:** [OWNER-APPROVAL] — owner approves the `minimal` / `boxed`
-**visual specifications** before final CSS is written (D42 requires the specs to be
-defined and documented first); owner approves the 3.4 result (all three styles verified)
-before 3.5.
+**Owner approval point:** [OWNER-APPROVAL] — the `default` / `minimal` / `boxed`
+**visual specifications** were **owner-approved on 2026-11-30** (recorded in the "Approved
+visual specifications" subsection above; D42's pre-CSS spec requirement is satisfied). The
+owner still approves the 3.4 **result** (all three styles verified end-to-end) before 3.5.
 
 
 ### 5.5 Phase 3.5 — i18n, asset finalization, module integration & regression
@@ -782,7 +838,7 @@ introduces one of these is out of conformance.
 |----------|------------|
 | D24 (group status) vs D41 (only publish loadable) | **D41 governs** (2026-11-27). Only `publish` groups are listed in the product-edit picker and may be loaded. |
 | D35 (top-level menu) vs D43 (submenu under Products) | **D43 governs** (2026-11-27). Submenu under Products, after Attributes. |
-| D34 (CSS-only as "recommendation") vs D42 (CSS-only confirmed) | **D42 governs** (2026-11-27). CSS-only is confirmed; `minimal`/`boxed` visual specs must be defined before final CSS. |
+| D34 (CSS-only as "recommendation") vs D42 (CSS-only confirmed) | **D42 governs** (2026-11-27). CSS-only is confirmed; the `default`/`minimal`/`boxed` visual specs were owner-approved 2026-11-30 (roadmap §5.4). |
 | Reference plugin value-selection model (S15) vs clarified native-template vision | **The clarified vision (D28–D39) governs.** S15 is context only. |
 
 ### 6.5 Unavailable references
@@ -873,12 +929,15 @@ approval gates are:
 | **G1** | Phase 3.1 scope → then the 3.1 result (CPT + menu + config verified) | Phase 3.2 |
 | **G2** | Phase 3.2 scope → then the 3.2 result (group CRUD + validation verified) | Phase 3.3 |
 | **G3** | Phase 3.3 scope → then the 3.3 result (Load verified end-to-end on both fixtures) | Phase 3.4 / 3.5 |
-| **G4** | The `minimal` / `boxed` **visual specifications** (required before final CSS, D42) → then the 3.4 result (all three styles verified) | Phase 3.5 |
+| **G4** | The `default` / `minimal` / `boxed` **visual specifications** (owner-approved 2026-11-30, D42) → then the 3.4 result (all three styles verified) | Phase 3.5 |
 | **G5** | Phase 3.5 scope → then the 3.5 result (module complete, integrated, no regression) | **Phase 3 complete** → Phase 4 |
 
 > **Note:** G4's visual-spec approval is a **pre-implementation** gate specific to 3.4
 > (D42 requires the `minimal`/`boxed` specs to be defined and documented before final CSS
-> is written). All other gates follow the standard scope-then-result pattern.
+> is written). The `default` / `minimal` / `boxed` visual specifications were
+> **owner-approved on 2026-11-30** (roadmap §5.4), satisfying this pre-CSS requirement; the
+> remaining G4 step is the owner's approval of the 3.4 result. All other gates follow the
+> standard scope-then-result pattern.
 
 
 ---
@@ -902,7 +961,7 @@ approval gates are:
 |---|------|--------|
 | OI-1 | **ASCII comma as a value separator** | Deferred (D20). GPA must not assume either interpretation. Not a Phase 3 item. |
 | OI-2 | **"View Attribute" shop-page button** | Deferred / out of scope (D36). May be re-proposed if a concrete requirement emerges. |
-| OI-3 | **`minimal` / `boxed` visual specifications** | Must be defined and documented **before** final CSS (D42). This is a Phase 3.4 pre-gate (G4), not a Phase 3.0 deliverable. |
+| OI-3 | **`minimal` / `boxed` visual specifications** | **RESOLVED (2026-11-30).** The `default` / `minimal` / `boxed` visual specifications were owner-approved and are documented in §5.4 ("Approved visual specifications"). D42's pre-CSS spec requirement is satisfied; the remaining 3.4 work is the CSS implementation + end-to-end verification (G4 result approval). |
 | OI-4 | **Group categories** | Not in scope for the initial version (D40). A future, separately-approved feature. |
 | OI-5 | **Admin UI location / control method for the `table_style` setting** | **RESOLVED by D44 (2026-11-27), re-resolved by D46 (2026-11-28).** The setting is on the GPA admin page (Dashboard → Products → **گروه ویژگی‌های آنی**) in the **تنظیمات نمایش** section as a **select** control (`default` / `minimal` / `boxed`), stored in the existing Theme Mod `anishop_gpa_settings` → `table_style` via a dedicated `admin_post_ani_gpa_save_settings` handler (nonce + `edit_theme_options`). The Anishop Customizer section is preserved as a navigation guide; the Theme Mod architecture, single sanitizer, and CSS-only frontend are preserved; `default` enqueues no GPA frontend CSS. |
 | OI-6 | **Product-ID source for the Load REST endpoint's `permission_callback`** | **RESOLVED by D45 (2026-11-27).** The route `anishop/v1/gpa/groups/{id}/attributes` carries the group ID in `{id}`; the product ID is a **required `product_id` query parameter** (e.g. `?product_id=456`), validated (positive integer, exists, is a WooCommerce product) **before** the `current_user_can( 'edit_product', $product_id )` check. The `X-WP-Nonce` requirement is preserved; the permission check is **not** weakened. |
@@ -911,7 +970,9 @@ approval gates are:
 
 - Q1 (group categories) — RESOLVED by D40.
 - Q2 (group status policy) — RESOLVED by D41.
-- Q3 (table-style visual design) — RESOLVED by D42 (CSS-only confirmed; specs pending as OI-3).
+- Q3 (table-style visual design) — RESOLVED by D42 (CSS-only confirmed); the `default` /
+  `minimal` / `boxed` visual specifications were owner-approved 2026-11-30 (roadmap §5.4;
+  OI-3 resolved).
 - Q4 (admin menu placement) — RESOLVED by D43.
 - OI-5 (`table_style` settings UI location) — RESOLVED by D44 (2026-11-27), re-resolved by
   D46 (2026-11-28): the setting is on the GPA admin page (Dashboard → Products →

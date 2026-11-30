@@ -53,7 +53,7 @@ function ani_gpa_render_product_section() {
 		<p class="ani-gpa-product-load__toggle">
 			<label for="ani-gpa-product-load-toggle">
 				<input type="checkbox" id="ani-gpa-product-load-toggle" class="ani-gpa-product-load__checkbox" />
-				<?php esc_html_e( 'Create group for this product', 'anishop' ); ?>
+				<?php esc_html_e( 'Use an attribute group', 'anishop' ); ?>
 			</label>
 		</p>
 		<div class="ani-gpa-product-load__controls" id="ani-gpa-product-load-controls" style="display:none;">

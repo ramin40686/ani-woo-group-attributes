@@ -111,13 +111,42 @@ admin-UI behavior and is out of scope for a merge task).
 
 ## 3. Merge (Part 3)
 
-_To be completed after the merge._
+| Item | Value |
+|------|-------|
+| Source branch | `fix/phase-3-4-boxed-row-cards` (tip `3498fe1ee237048c17e50c39905be4621b6fb993`) |
+| Target branch | `main` (pre-merge tip `2b4b0902fbaee70519df20f1bcc63723e1d591ba`) |
+| Merge strategy | `git merge --no-ff` (true merge commit; phase history preserved, not squashed) |
+| **Merge commit SHA** | **`0f8675ab516f73e566a7de7e9a07cb22c2076ad1`** |
+| Merge commit parents | `2b4b0902fbaee70519df20f1bcc63723e1d591ba` (old main) + `3498fe1ee237048c17e50c39905be4621b6fb993` (fix branch) |
+| Conflicts | **None** (clean merge — `main` was an ancestor of the fix branch) |
+| Push | `git push origin main` → `2b4b090..0f8675a main -> main` |
+| Force-push | **None** (normal fast-forward push of `main`) |
+| Branches deleted | **None** (all implementation branches preserved) |
 
 ---
 
 ## 4. Post-Merge Verification (Part 4)
 
-_To be completed after the merge._
+| Check | Result |
+|-------|--------|
+| Remote `main` points to the merge commit | **PASS** — local = remote = `0f8675ab516f73e566a7de7e9a07cb22c2076ad1` |
+| Merge commit has the fix branch as merged history | **PASS** — parent 2 = `3498fe1` (fix branch tip) |
+| Phase 3.1 tip `b8c70fd` reachable from `main` | **PASS** |
+| Phase 3.2 tip `12b0342` reachable from `main` | **PASS** |
+| Phase 3.3 tip `e89efc4` reachable from `main` | **PASS** |
+| Phase 3.4 tip `63b71ba` reachable from `main` | **PASS** |
+| Fix branch tip `3498fe1` reachable from `main` | **PASS** |
+| Owner-acceptance documentation on `main` (Phase 3.4 report §10) | **PASS** — present |
+| Merge report on `main` | **PASS** — present |
+| `.clinerules/memory-bank.md` reflects 3.4 COMPLETE — OWNER ACCEPTED | **PASS** — present |
+| Working tree clean | **PASS** — only untracked `backups/` (gitignored after merge) |
+| No force-push / no history rewrite | **PASS** — old main tip `2b4b090` is an ancestor of new main |
+| Implementation branches preserved (not deleted) | **PASS** — all 5 branches exist |
+
+**Note on runtime/browser tests:** No runtime or browser tests were re-run as part of this merge
+task. The merge is a pure Git operation; the implementation was already verified in Phases 3.1–3.4
+(CDP/headless by Cline; real-mobile + Persian-WooCommerce by the owner for 3.4). The live theme
+was confirmed byte-for-byte in sync with the merged snapshot (§2.3 parity check) before the merge.
 
 ---
 

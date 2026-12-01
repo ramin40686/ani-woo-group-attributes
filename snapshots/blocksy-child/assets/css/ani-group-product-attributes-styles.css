@@ -1,0 +1,87 @@
+/**
+ * Anishop Group Product Attributes — frontend table styles (Phase 3.4).
+ *
+ * CSS-only presentation for the native WooCommerce product attributes table
+ * (`.woocommerce-product-attributes.shop_attributes`, rendered in the standard
+ * Additional Information tab). This file is enqueued ONLY when a non-default
+ * `table_style` is active (see inc/ani-group-product-attributes/styles.php):
+ *
+ *  - `default` (the fallback): this file is NOT enqueued — the native
+ *    WooCommerce/Blocksy appearance is preserved exactly (feature-off).
+ *  - `minimal` (body class `ani-gpa-style-minimal`): horizontal row separators
+ *    only, in a lighter border color; no vertical separators.
+ *  - `boxed` (body class `ani-gpa-style-boxed`): a clear outer border plus
+ *    internal horizontal row separators; no internal vertical separators.
+ *
+ * Both styles:
+ *  - are scoped to the native attributes table only (no other element is
+ *    affected);
+ *  - preserve the native label/value alignment, font sizes, and font weights;
+ *  - introduce no zebra striping, no border radius, and no shadows (flat);
+ *  - are RTL-safe (only physical border properties are changed; no
+ *    text-align, padding, or width changes);
+ *  - are responsive-safe (no width or layout changes; the native `width:100%`
+ *    table behavior is preserved on desktop and mobile).
+ *
+ * Border colors (neutral grays derived from the house border color #E1E8ED):
+ *  - `#e9eef3` — lighter than the native #E1E8ED (minimal separators, boxed
+ *    internal row separators);
+ *  - `#d3dde4` — stronger than the native #E1E8ED (boxed outer border).
+ *
+ * The native table uses `border-collapse: collapse`, so adjacent borders merge;
+ * the rules below are written with that in mind (no reliance on
+ * `border-spacing`).
+ *
+ * @package Anishop
+ */
+
+/* ==========================================================================
+   Minimal — horizontal row separators only, lighter border color
+   ========================================================================== */
+
+/* Remove the vertical (left/right) edges of the table; keep the horizontal
+   (top/bottom) edges in the lighter color. */
+.ani-gpa-style-minimal .woocommerce-product-attributes.shop_attributes {
+	border-top: 1px solid #e9eef3;
+	border-bottom: 1px solid #e9eef3;
+	border-left: 0;
+	border-right: 0;
+}
+
+/* Keep only the horizontal (top/bottom) cell borders in the lighter color;
+   remove the vertical (left/right) cell borders. With border-collapse the
+   top/bottom borders of adjacent rows merge into single separator lines. */
+.ani-gpa-style-minimal .woocommerce-product-attributes.shop_attributes th,
+.ani-gpa-style-minimal .woocommerce-product-attributes.shop_attributes td {
+	border-top: 1px solid #e9eef3;
+	border-bottom: 1px solid #e9eef3;
+	border-left: 0;
+	border-right: 0;
+}
+
+/* ==========================================================================
+   Boxed — clear outer border + internal horizontal row separators
+   ========================================================================== */
+
+/* Wrap the table in a clear outer border (stronger than the minimal color). */
+.ani-gpa-style-boxed .woocommerce-product-attributes.shop_attributes {
+	border: 1px solid #d3dde4;
+}
+
+/* Remove the internal vertical (left/right) cell borders and the internal top
+   borders; keep only the horizontal row separators (bottom borders) in the
+   lighter color. */
+.ani-gpa-style-boxed .woocommerce-product-attributes.shop_attributes th,
+.ani-gpa-style-boxed .woocommerce-product-attributes.shop_attributes td {
+	border-top: 0;
+	border-bottom: 1px solid #e9eef3;
+	border-left: 0;
+	border-right: 0;
+}
+
+/* The last row's bottom border is dropped so the table's outer bottom border
+   (the clear #d3dde4 edge) is the closing line, not a double separator. */
+.ani-gpa-style-boxed .woocommerce-product-attributes.shop_attributes tr:last-child th,
+.ani-gpa-style-boxed .woocommerce-product-attributes.shop_attributes tr:last-child td {
+	border-bottom: 0;
+}

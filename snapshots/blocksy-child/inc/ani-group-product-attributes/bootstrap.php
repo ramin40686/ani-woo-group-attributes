@@ -28,6 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/admin.php';
 require_once __DIR__ . '/product.php';
+require_once __DIR__ . '/styles.php';
 
 /**
  * Register the `ani_gpa_group` CPT.

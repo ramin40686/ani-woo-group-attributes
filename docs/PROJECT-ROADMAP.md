@@ -2,7 +2,7 @@
 
 Advanced WooCommerce Product Group Attributes manager in the free version of the Blocksy WordPress theme
 
-Project status: **Phase 0 complete — Phase 1 (investigation) prepared, awaiting explicit owner authorization (not started)**
+Project status: **Phase 0, 0.1, 1, 1.1, 1.1.1, 2A.1, 2A.2, 2A.3, 2B complete — Phase 3.1 + 3.2 complete (owner-approved); Phase 3.3 PENDING**
 Project type: WordPress / Blocksy / WooCommerce
 Target website: Anishop
 Target URL: http://anishop.local
@@ -15,29 +15,26 @@ Implement a complete, lightweight, maintainable WooCommerce **Product Group Attr
 
 The final functionality should provide an experience comparable to the official **WooCommerce Group Attributes** plugin (reference package in `docs/references/`).
 
-The module integrates with WooCommerce product administration (product data panel / product edit screen) and frontend product presentation (single product page and shop page), rendered inside the Blocksy child theme.
+> **Phase 2A.3 clarification (2026-11-25 — authoritative):** GPA is a **reusable Global WooCommerce Attribute Template Manager**. A GPA group is a template of **Global Attribute definitions** (not values); loading a group inserts those definitions into the product's **native** WooCommerce attribute collection; the product's native attribute data is the **single source of truth**; and **all** product attributes (GPA-loaded, manual Global, and Custom) are rendered through the **standard WooCommerce/Blocksy Additional Information tab**. The original reference-plugin-based feature list below was superseded by this clarification (decisions D28–D39; `docs/architecture/phase-2a-architecture-specification.md`).
+
+The module integrates with WooCommerce product administration (Product Data → Attributes) and the standard WooCommerce/Blocksy frontend product presentation (the Additional Information tab on the single product page), rendered inside the Blocksy child theme. GPA introduces no separate frontend output.
 
 ### Required functionality
 
-1. **Group attribute management (admin)** — Products → Group Attributes:
+1. **Group attribute management (admin)** — submenu under WooCommerce Products, immediately after Attributes (label: **گروه ویژگی‌های آنی**):
    - Create, edit, delete attribute groups.
-   - Name the attribute group and select the existing attribute values to display under this group.
-   - Create or select the group category for this group.
-   - Drag-and-drop the attribute values to sort them in the preferred order.
+   - Name the attribute group and select the existing **Global Attribute definitions** to include in the group.
+   - Drag-and-drop the group's attributes to set their order (defines the initial insertion order when the group is loaded).
    - List and manage all created group attributes.
-2. **Group attribute categories (admin)** — Products → Group Attributes Categories:
-   - Create, edit, delete group categories.
-   - Attach categories to group attributes in each group's settings.
+2. **Group attribute categories (admin):** [RESOLVED — D40, 2026-11-27] — Not in scope for the initial version. No `ani_gpa_group_cat` taxonomy. Groups remain a flat collection.
 3. **Product-level group loading (product edit screen)** — Product Data → Attributes:
-   - "Create group for this product" toggle.
-   - "Manage Attribute Groups" select box: load multiple groups one by one (the Load button loads all attributes associated with the selected group).
-   - "Load Group Categories" field: load multiple group attributes at once (all groups of a category).
-   - After loading, select the attribute values to display on the product page.
-   - Drag-and-drop the attribute groups to sort them per product.
-4. **General settings** — WooCommerce → Settings → Group Attributes:
-   - Choose the table style and location.
-   - Customize the table colors.
-   - Enable the "View Attribute" button on the shop page.
+   - UI-only "Create group for this product" toggle (reveals the group select + Load controls; no persisted flag).
+   - Group select + Load: loading a group inserts its Global Attribute definitions into the product's native attribute collection (native `woocommerce_add_attribute` row insertion).
+   - Multiple groups may be loaded into the same product (duplicate attributes are skipped).
+   - After loading, the admin uses **native** WooCommerce controls to select terms/values, edit, remove, add (Global or Custom), and reorder attributes.
+4. **General settings** — Theme Mod `anishop_gpa_settings`:
+   - Table style: `default` / `minimal` / `boxed` — applied uniformly to **all** product attributes (Global and Custom, GPA-loaded and manual).
+   - No frontend location setting (fixed to the native Additional Information tab); no "View Attribute" shop-page button (deferred / out of scope, D36).
 5. **Cross-cutting requirements:**
    - Error handling.
    - Responsive desktop and mobile behavior.
@@ -94,9 +91,29 @@ Tasks:
 
 ⸻
 
+### Phase 0.1 – Workflow Standardization
+
+Status: **COMPLETE (2026-11-23)** — branch `chore/project-workflow-standardization`.
+
+Objective: Standardize the project's Git workflow, reporting, and execution rules before
+Phase 1.
+
+Tasks (all completed):
+
+* Establish the mandatory project execution rules (owner authorization, task scope control,
+  branch/Git management, reporting, commit/push, end-of-task stop condition).
+* Standardize the per-phase branch model (`phase-{N}-{slug}`) and the `reports/` +
+  `snapshots/blocksy-child/` repository conventions.
+* Produce the completion report
+  `reports/2026-11-23-phase-0-1-workflow-standardization.md`.
+
+**No implementation. No Phase 1 start.**
+
+⸻
+
 ### Phase 1 – Environment and Architecture Inspection
 
-Status: **PREPARED — awaiting explicit owner authorization (not started)**
+Status: **COMPLETE (2026-11-24)** — branch `phase-1-investigation`, commit `67f70ad`. Five research docs under `docs/research/` + synthesis report `reports/2026-11-24-phase-1-investigation.md`.
 
 Objective: Understand the actual free WooCommerce attribute architecture and the WooCommerce Group Attributes plugin architecture.
 
@@ -117,18 +134,82 @@ Tasks:
 
 ⸻
 
+### Phase 1.1 – Decisions Finalization & Testing Policy
+
+Status: **COMPLETE (2026-11-24)** — branch `phase-1-1-decisions-finalization`.
+
+Objective: Transition from Phase 1 investigation to an approved, internally consistent
+product direction. Documentation, decision-finalization, and test-environment preparation
+only — **no implementation**.
+
+Tasks (all completed):
+
+1. Formalize the owner's decisions (recorded as D14–D23 in `decisions.md`).
+2. Add a permanent test-environment + isolation policy to `project-rules.md`.
+3. Correct technical inaccuracies in the Phase 1 docs (product-data-panel hooks,
+   `wc_attributes_array_filter_visible` terminology, API signatures, Blocksy integration
+   provenance, numeric discrepancies).
+4. Establish the selected architecture direction **A1 + B1** (C deferred) without
+   implementing it.
+5. Prepare two permanent test products (Simple 13143, Variable 17028) with byte-exact
+   backups and restoration verification; create the fixture registry
+   `docs/testing/test-fixtures.md`.
+6. Produce the completion report `reports/2026-11-24-phase-1-1-decisions-finalization.md`.
+
+**No implementation. No Phase 2 start. No merge into `main`.**
+
+⸻
+
+### Phase 1.1.1 – Tax Query Verification
+
+Status: **COMPLETE (2026-11-24)** — branch `phase-1-1-1-tax-query-verification`.
+
+Objective: Verify the WooCommerce product-type taxonomy query correction (a `product_type`
+taxonomy query using a slug must explicitly specify `field => 'slug'`) against the live
+environment. Documentation/verification only — **no implementation**.
+
+Tasks (all completed):
+
+* Verify the `product_type` taxonomy query behavior (slug vs ID, `field => 'slug'`).
+* Correct the Phase 1.1 documentation where the query was imprecise.
+* Produce the completion report
+  `reports/2026-11-24-phase-1-1-1-tax-query-verification.md`.
+
+**No implementation. No Phase 2 start. No merge into `main`.**
+
+⸻
+
 ### Phase 2 – Architecture Design and Approval
 
-Status: NOT STARTED
+Status: **COMPLETE** — sub-phases 2A.1, 2A.2, 2A.3, and 2B complete.
 
 Objective: Define the final implementation before coding.
+
+Sub-phase status:
+
+* **Phase 2A.1 – Architecture Corrections:** **COMPLETE (2026-11-25)** — branch
+  `phase-2a-1-architecture-corrections`. Corrected the Phase 2A specification (group-reference
+  sequence, aggregation query, matching contract, term validation, Boolean sanitization,
+  save/render revalidation).
+* **Phase 2A.2 – Final Architecture Consistency Fixes:** **COMPLETE (2026-11-25)** — branch
+  `phase-2a-2-final-architecture-consistency`. Strengthened the safe-unserialization
+  contract, reconciled empty-group behavior, and ratified U11/U12/U13 (D24/D25/D26).
+* **Phase 2A.3 – Native Attribute Template Redesign:** **COMPLETE (2026-11-25)** — branch
+  `phase-2a-3-native-attribute-template-redesign`, commit `d531d2e`. Redesigned the
+  architecture to the **native-template model** (groups = templates of Global Attribute
+  definitions; Load adds native attribute rows; native rendering; no product meta).
+  Supersedes the Phase 2A / 2A.1 / 2A.2 value-selection architecture. Report:
+  `reports/2026-11-25-phase-2a-3-native-attribute-template-redesign.md`.
+* **Phase 2B – Runtime Verification:** **COMPLETE (2026-11-26)** — verified the [2B-VERIFY]
+  items in the Phase 2A.3 specification (§17) before Phase 3. Report:
+  `reports/2026-11-26-phase-2b-runtime-verification.md`.
 
 Deliverables:
 
 * Technical architecture overview (components + data flow).
-* Component responsibilities (CPT, taxonomy, admin UI, product metabox, frontend renderer, settings).
+* Component responsibilities (CPT, group editor, Product Data → Attributes integration, native frontend rendering, settings).
 * File structure inside `inc/ani-group-product-attributes/`.
-* Data model: CPT `ani_gpa_group`, taxonomy `ani_gpa_group_cat`, product meta keys.
+* Data model: CPT `ani_gpa_group` + group meta `_ani_gpa_group_attributes` (ordered `pa_{slug}` references) + Theme Mod `anishop_gpa_settings`; no GPA product meta; no category taxonomy in the core (D40 — resolved, not in scope).
 * PHP plan (classes, hooks, save handlers).
 * JavaScript plan (dependency-free vanilla JS, drag-and-drop, AJAX group loading).
 * CSS plan (`.ani-gpa-` prefix, RTL, house style).
@@ -147,7 +228,7 @@ The preferred approach is the simplest architecture that provides all required f
 
 ### Phase 3 – Full Implementation
 
-Status: NOT STARTED
+Status: **IN PROGRESS** — 3.1 + 3.2 COMPLETE (owner-approved); 3.3 PENDING
 
 Objective: Build the complete WooCommerce Group Product Attributes module.
 
@@ -169,15 +250,13 @@ Test the feature in the actual Anishop environment.
 
 Required tests:
 
-* Admin: group CRUD, categories, value/group sorting (desktop).
-* Product metabox: load groups one-by-one and by category, value selection, per-product group sorting.
-* Frontend rendering: single product page (desktop + mobile).
-* Frontend rendering: shop page "View Attribute" button.
+* Admin: group CRUD, Global Attribute selection, in-group attribute ordering (desktop). (Group categories are not in scope — D40.)
+* Product Data → Attributes: load one group, load multiple groups, duplicate handling, native value selection, native reordering.
+* Frontend rendering: single product page Additional Information tab (desktop + mobile).
 * RTL and Persian text (all UI surfaces).
 * Variable products (attributes linked to variations).
-* Custom (non-taxonomy) attributes.
-* Catalog visibility / hidden products.
-* Empty states (no groups, no values, no products).
+* Custom (non-taxonomy) attributes (uniform presentation).
+* Empty states (no groups, groups with no attributes, products with no attributes).
 * Error states (AJAX failure, permission denied).
 * Fast input changes / drag-and-drop stability.
 * Keyboard navigation (admin UI).

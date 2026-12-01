@@ -508,6 +508,9 @@ msgstr "نوع"
 msgid "URL"
 msgstr "URL"
 
+msgid "Use an attribute group"
+msgstr "استفاده از گروه ویژگی‌ها برای این محصول"
+
 msgid "Used for product-level / custom attributes."
 msgstr "برای ویژگی‌های سطح محصول / سفارشی استفاده می‌شود."
 

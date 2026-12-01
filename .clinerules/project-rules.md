@@ -25,8 +25,8 @@
 - از استانداردهای WordPress PHP Coding Standards پیروی کن.
 - تمام فایل‌های PHP باید در ابتدا `if ( ! defined( 'ABSPATH' ) ) { exit; }` داشته باشند.
 - نام‌گذاری کلاس‌ها به صورت `Ani_GPA_Class_Name` و توابع به صورت `ani_gpa_function_name`.
-- برای ذخیره داده‌ها از Custom Post Type `ani_gpa_group` و `ani_gpa_group_cat` (تاکسونومی) استفاده کن.
-- متادیتای محصول: `_ani_gpa_assigned_groups` (آرایه) و `_ani_gpa_selected_values` (آرایه associative).
+- برای ذخیره داده‌ها از Custom Post Type `ani_gpa_group` استفاده کن. (تاکسونومی `ani_gpa_group_cat` جزو معماری هسته نیست — دسته‌بندی گروه‌ها در نسخه اولیه خارج از محدوده است (D40).)
+- متادیتای گروه: `_ani_gpa_group_attributes` (آرایه مرتب‌شده از ارجاعات `pa_{slug}` ویژگی‌های سراسری). هیچ متادیتای اختصاصی GPA روی محصول ذخیره نمی‌شود؛ داده بومی `_product_attributes` محصول منبع یکتای حقیقت است (D30).
 
 ## قوانین امنیتی
 - تمام خروجی‌ها با `esc_html()`، `esc_attr()` یا `wp_kses_post()` escape شوند.
@@ -187,6 +187,70 @@ Do **not** automatically begin another phase or task.
 - Admin UI strings: **English source + Persian translation** (`blocksy-child/languages/fa_IR.mo`, text domain `anishop`).
 - Frontend UI: Persian, RTL.
 - Technical terms (e.g. Renderer, Swatch) may stay English in admin UI (established convention).
+
+## Test Environment Policy (PERMANENT — Phase 1.1, 2026-11-24)
+
+> Authoritative, project-wide testing policy. Applies to **all** future GPA development
+> phases. Decision D23. Registry: `docs/testing/test-fixtures.md`.
+
+### Designated test fixtures
+
+Two existing Anishop products are the **permanent** GPA development/testing fixtures:
+
+| Role | Product ID | Name | Type | Real variation children |
+|------|-----------|------|------|-------------------------|
+| Simple fixture | **13143** | ماشین اصلاح فیلیپس مدل OneBlade QP2824/10 (Philips OneBlade QP2824/10) | simple | n/a |
+| Variable fixture | **17028** | گوشی موبایل وان پلاس مدل 15 (OnePlus 15) | variable | **16** |
+
+Both were backed up **before** any modification (raw, byte-exact JSON incl. post, all meta,
+all term relationships, and variation children) to `backups/gpa-test-fixtures/` (gitignored —
+never committed). Restoration was verified on hidden test copies (17601, 17602) that match the
+originals byte-for-byte. See the registry for backup locations and restoration procedure.
+
+### Permanent testing authorization
+
+Within the designated fixtures **and** products explicitly created as GPA test fixtures
+(duplicates of the fixtures), Cline is authorized to:
+
+- Add, edit, and remove attributes (global and custom).
+- Create new global attributes and taxonomy terms when necessary.
+- Create, edit, and delete GPA groups. (Group categories are not in scope for the initial
+  version — D40; creating them requires a separate, separately approved feature.)
+- Load GPA groups into test products (native attribute row insertion); select, edit, and
+  remove attribute values through the native WooCommerce controls; reorder attributes
+  through the native controls.
+- Change product attributes through the native WooCommerce workflow (no GPA-specific
+  product metadata exists — D30).
+- Create additional test products by duplicating the fixtures; create as many additional
+  test groups, attributes, and products as reasonably needed.
+
+**There is no requirement to clean up these test fixtures after every task or phase.**
+Accumulated test data may remain available throughout the project.
+
+### Strict isolation boundary
+
+This authorization applies **ONLY** to the designated fixtures and explicitly-created GPA
+test fixtures. It does **NOT** authorize Cline to:
+
+- Modify unrelated live products, customer orders, or customer data.
+- Change real store inventory or pricing.
+- Modify production product attributes outside the test fixtures.
+- Change global WooCommerce settings unrelated to GPA.
+- Modify production theme modules or unrelated site configuration.
+- Perform bulk operations on the live catalog.
+
+Global attribute definitions and taxonomy terms are shared across products. **Before
+creating, renaming, modifying, or deleting any global attribute or term, inspect whether it
+is already used by non-test products.** Never rename or delete a shared production attribute
+or term merely for testing. Prefer uniquely named test attributes/terms with a clear prefix,
+e.g. `GPA TEST — ...`. If an operation could affect non-test products, **stop and report**
+before proceeding.
+
+### Test-fixture naming & registry
+
+- Test-only products/attributes/terms use the `GPA TEST — ` prefix.
+- Every fixture, backup, test attribute/term, and group is recorded in
+  `docs/testing/test-fixtures.md`, which must be kept current as the project evolves.
 
 # General WordPress Rules (global rule bank + reasoning policy)
 

@@ -186,7 +186,7 @@ are verified via the runtime loader above.
 
 ## 7. Commits
 
-- `__COMMIT_SHA__` — `fix: complete Persian admin UI translations for the GPA module`
+- `ca935f3e20f7cdefd857851a965b3242037677ac` — `fix: complete Persian admin UI translations for the GPA module`
   (changes: `fa_IR.po`, `fa_IR.mo`, this report).
 - Follow-up `docs:` commit adds this commit's SHA to the report (project convention).
 

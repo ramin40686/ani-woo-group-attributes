@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-01
 **Branch:** `feat/phase-3-4-table-styles`
-**Status:** The `minimal` / `boxed` CSS was corrected to fully match the owner-approved §5.4 visual specifications (Option B — correct the CSS to the approved spec; no design reopening). Verified end-to-end (CDP computed-style + screenshots) and mirrored into the repo snapshot. **Owner acceptance of the 3.4 result is NOT claimed** — the owner still approves the 3.4 result before 3.5 (roadmap §5.4 owner-approval point).
+**Status:** **COMPLETE — OWNER ACCEPTED (2026-12-01).** The `minimal` / `boxed` CSS was corrected to fully match the owner-approved §5.4 visual specifications (Option B — correct the CSS to the approved spec; no design reopening), including the final `boxed` independent row-box correction (§9). Verified end-to-end (CDP computed-style + screenshots) and mirrored into the repo snapshot. The owner then **manually verified** the final result (visual review, real mobile, Persian WooCommerce compatibility) and **accepts Phase 3.4** — see **§10**.
 
 > **Final Boxed correction (2026-12-01, branch `fix/phase-3-4-boxed-row-cards`):** the
 > `boxed` style was further corrected so each attribute row renders as an **independent
@@ -407,5 +407,32 @@ accidentally acquired the boxed row radii or inter-row spacing.
 - **`persian-woocommerce` coexistence:** the boxed table was verified on the live site with
   `persian-woocommerce` active (no breakage observed in the CDP runs); a dedicated
   compatibility pass remains under Phase 3.5 (roadmap §5.5, R6).
-- **Owner acceptance not claimed:** the boxed row-box correction is implemented and
-  technically verified, but Phase 3.4 is **not** marked owner-accepted or fully complete.
+- **Owner acceptance:** recorded subsequently in **§10** (2026-12-01) — the owner manually
+  verified the final result and accepts Phase 3.4.
+---
+
+## 10. Formal Owner Acceptance (2026-12-01)
+
+The project owner has **manually verified** the final Phase 3.4 implementation and **accepts
+Phase 3.4**. This section records the owner's acceptance. It is distinct from the CDP/headless
+verification performed by Cline in §5–§9: the items below are **owner-confirmed** (manual,
+including real-device), not Cline-performed.
+
+| Item | Result | Source |
+|------|--------|--------|
+| Phase 3.4 status | **COMPLETE** | Owner |
+| Acceptance status | **OWNER ACCEPTED** | Owner |
+| Acceptance date | **2026-12-01** | Owner |
+| Visual review | **PASSED** | Owner (manual) |
+| Real mobile testing | **PASSED** | Owner (manual, real device) |
+| Persian WooCommerce compatibility | **PASSED** | Owner (manual) |
+
+**Provenance note:** Cline performed the CDP/headless computed-style, geometry, and screenshot
+verification recorded in §5–§9 (`[CDP/HEADLESS EVIDENCE — NOT REAL-MOBILE VERIFIED]`). The
+**real mobile** and **Persian WooCommerce compatibility** confirmations above are
+**owner-confirmed** manual results; Cline did **not** independently perform the owner's manual
+real-device or compatibility tests.
+
+**Consequence:** Phase 3.4 is now **COMPLETE — OWNER ACCEPTED**. The owner has authorized
+recording this acceptance and merging the completed Phase 3.1–3.4 implementation into `main`
+(see the merge report). Phase 3.5 may proceed after the merge.

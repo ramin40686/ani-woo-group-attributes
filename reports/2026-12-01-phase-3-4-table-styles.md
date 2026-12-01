@@ -1,8 +1,8 @@
-# Phase 3.4 — Frontend uniform table styles (CSS-only): snapshot mirror & commit
+# Phase 3.4 — Frontend uniform table styles (CSS-only): §5.4 spec-compliance corrections & verification
 
 **Date:** 2026-12-01
 **Branch:** `feat/phase-3-4-table-styles`
-**Status:** Implementation complete and verified; mirrored into the repo snapshot and committed. **Owner acceptance of the 3.4 result is NOT claimed** — the owner still approves the 3.4 result (all three styles verified end-to-end) before 3.5 (roadmap §5.4 owner-approval point).
+**Status:** The `minimal` / `boxed` CSS was corrected to fully match the owner-approved §5.4 visual specifications (Option B — correct the CSS to the approved spec; no design reopening). Verified end-to-end (CDP computed-style + screenshots) and mirrored into the repo snapshot. **Owner acceptance of the 3.4 result is NOT claimed** — the owner still approves the 3.4 result before 3.5 (roadmap §5.4 owner-approval point).
 
 ---
 
@@ -13,56 +13,93 @@ Phase 3.4 provides the three uniform table styles (`default` / `minimal` / `boxe
 (`.woocommerce-product-attributes.shop_attributes`), uniformly to **all** product attributes
 regardless of source (D34, D42).
 
-The live implementation (created in a prior session) was:
-1. Re-verified end-to-end against the current live CSS (CDP computed-style + screenshots).
-2. Mirrored into the repo child-theme snapshot (`snapshots/blocksy-child/`).
-3. Statically checked.
-4. Committed and pushed on `feat/phase-3-4-table-styles`.
+The prior implementation was **border-only**: it changed only physical border properties and
+did **not** remove the native zebra striping, set a uniform white background, use semibold
+labels, or increase vertical padding — a deviation from the approved §5.4 spec (recorded in
+the prior report's §6.1). This session corrected the `minimal` / `boxed` CSS to fully match
+the approved §5.4 visual specifications:
 
-This report records the verification evidence and the snapshot mirror. It does **not** claim
-owner acceptance of the 3.4 result.
+- **Uniform white background** on the table, its rows, **and its cells** — removing the native
+  alternating (zebra) row backgrounds. The cell-level rules are required because WooCommerce
+  applies the zebra background to the `th`/`td` cells, not the `tr` row.
+- **Semibold labels** (`font-weight: 600`) and **regular-weight values** (`font-weight: 400`).
+- **Increased vertical cell padding** (`14px 15px`, was native `10.5px 15px`).
+- **Preserved** the approved Minimal vs Boxed border differences (no vertical separators;
+  `boxed` adds a clear outer border).
+- **`default` untouched** — no GPA CSS, no body class; the native appearance (including the
+  native zebra) is preserved exactly.
+
+The corrected CSS was verified end-to-end with CDP computed-style checks (correct fixtures
+**17601** simple / **17602** variable; cell-level zebra inspection) and screenshots, then
+mirrored into the repo snapshot and committed.
 
 ---
 
 ## 2. Scope of this task
 
-- Mirror the live Phase 3.4 implementation into the repo snapshot.
-- Confirm the snapshot files match the live files (only intended Phase 3.4 changes present).
-- Run static checks on the snapshot PHP.
+- Correct the `minimal` / `boxed` CSS to fully match the approved §5.4 visual spec.
+- Verify the corrected CSS with CDP computed-style checks (correct fixtures; cell-level
+  zebra inspection) and capture screenshots for all three styles.
+- Mirror the corrected CSS into the repo snapshot.
 - Commit and push on `feat/phase-3-4-table-styles`.
 - Report results **without** claiming owner acceptance.
 
-No new features were implemented. No production code was changed in this task (the live
-implementation already existed; this task only mirrored it into the snapshot and committed).
+Constraints honored: **no** PHP rendering changes, **no** template overrides, **no**
+JavaScript changes, **no** product metadata changes. All changes are CSS-only, scoped to the
+GPA body classes and the native `.woocommerce-product-attributes.shop_attributes` table.
+RTL and `persian-woocommerce` compatibility preserved.
 
 ---
 
 ## 3. Changed files (this task)
 
-All changes are in the repo child-theme snapshot (`snapshots/blocksy-child/`), mirroring the
-live theme:
-
 | File | Change | Notes |
 |------|--------|-------|
-| `snapshots/blocksy-child/inc/ani-group-product-attributes/styles.php` | **Created** | Frontend table-style logic (body class + conditional enqueue). Mirrors live. |
-| `snapshots/blocksy-child/inc/ani-group-product-attributes/bootstrap.php` | **Modified** (+1 line) | Added `require_once __DIR__ . '/styles.php';` (line 31). Mirrors live. |
-| `snapshots/blocksy-child/assets/css/ani-group-product-attributes-styles.css` | **Created** | The `minimal` / `boxed` stylesheets. Mirrors live. |
+| `snapshots/blocksy-child/assets/css/ani-group-product-attributes-styles.css` | **Modified** | Corrected the `minimal` / `boxed` styles to fully match §5.4: uniform white background (table + rows + cells, removing the native zebra), semibold labels, regular values, increased vertical padding. Mirrors live. |
 
-The live theme files (source of truth, unchanged in this task):
-- `/home/ramin/Local Sites/anishop/app/public/wp-content/themes/blocksy-child/inc/ani-group-product-attributes/styles.php`
-- `/home/ramin/Local Sites/anishop/app/public/wp-content/themes/blocksy-child/inc/ani-group-product-attributes/bootstrap.php`
+The live theme file (source of truth, **edited in this task**):
 - `/home/ramin/Local Sites/anishop/app/public/wp-content/themes/blocksy-child/assets/css/ani-group-product-attributes-styles.css`
 
-**Snapshot ↔ live parity:** after the mirror, `diff` confirmed all three snapshot files are
-byte-identical to their live counterparts. The only delta between the pre-mirror snapshot and
-the live theme was the single added `require_once` line in `bootstrap.php` plus the two new
-files. `config.php`, `admin.php`, and `product.php` were already identical (no changes).
+`styles.php` and `bootstrap.php` were **unchanged** in this task (already identical between
+snapshot and live). `config.php`, `admin.php`, and `product.php` were already identical.
+
+**Snapshot ↔ live parity:** after the mirror, `diff` confirmed the snapshot CSS is
+byte-identical to the live CSS; `styles.php` and `bootstrap.php` are identical.
 
 ---
 
-## 4. Implementation (what the mirrored code does)
+## 4. CSS corrections (what changed)
 
-### 4.1 `styles.php`
+### 4.1 Uniform white background (zebra removal)
+The prior CSS set `background: #fff` on the `table` and `tr` elements, but WooCommerce applies
+the zebra background to the **cells** (`th`/`td`), not the row:
+- `table.shop_attributes tr:nth-child(2n) td` (specificity 0,2,3)
+- `.woocommerce table.shop_attributes tr:nth-child(2n) th` (specificity 0,3,3)
+
+The corrected CSS adds cell-level rules (in addition to the existing `table`/`tr` rules):
+- `background-color: #fff` on `th` and `td` (specificity 0,3,2) — overrides the `td` zebra rule.
+- `background-color: #fff` on `tr:nth-child(2n) th` and `tr:nth-child(2n) td` (specificity
+  0,4,2) — overrides **both** the `td` (0,2,3) and `th` (0,3,3) zebra rules, so the override
+  holds regardless of stylesheet load order.
+
+### 4.2 Semibold labels, regular values
+- `th { font-weight: 600 }` (semibold labels)
+- `td { font-weight: 400 }` (regular values)
+
+### 4.3 Increased vertical padding
+- `th, td { padding: 14px 15px }` (was native `10.5px 15px`)
+
+### 4.4 Preserved Minimal vs Boxed differences
+- `minimal`: no vertical (left/right) borders; horizontal (top/bottom) separators in the
+  lighter `#e9eef3`; no outer table border.
+- `boxed`: `#d3dde4` outer border; internal `#e9eef3` horizontal separators; the last row's
+  bottom border is dropped so the outer bottom edge is the closing line.
+
+### 4.5 `default` untouched
+- `default` enqueues **no** GPA CSS and adds **no** body class — the native appearance
+  (including the native zebra) is preserved exactly.
+
+### 4.6 Unchanged module logic (`styles.php`)
 - `ani_gpa_get_table_style()` — reads the validated `table_style` via the single validation
   authority `ani_gpa_get_settings()`; falls back to `default`.
 - `ani_gpa_table_style_is_custom()` — true only for `minimal` / `boxed`.
@@ -71,104 +108,70 @@ files. `config.php`, `admin.php`, and `product.php` were already identical (no c
   styles. No class for `default` (feature-off).
 - `ani_gpa_enqueue_frontend_styles()` (`wp_enqueue_scripts`, priority 20) — enqueues the
   registered `ani-group-product-attributes-styles` handle **only** on single product pages and
-  only for non-default styles. Priority 20 runs after the registration (priority 10, in
-  `bootstrap.php`), so the handle always exists.
-
-### 4.2 `ani-group-product-attributes-styles.css`
-- Scoped exclusively to `.woocommerce-product-attributes.shop_attributes`, gated by the
-  `ani-gpa-style-minimal` / `ani-gpa-style-boxed` body classes.
-- **Border-only** design: only physical border properties are changed. No background, no
-  font-weight, no padding, no width, no text-align, no border-radius, no shadows, no zebra
-  striping introduced.
-- `default` enqueues **nothing** (no GPA CSS, no body class) — the native appearance is
-  preserved exactly.
-- `minimal`: removes the vertical (left/right) table + cell borders; keeps only horizontal
-  (top/bottom) separators in the lighter `#e9eef3`.
-- `boxed`: wraps the table in a `#d3dde4` outer border; internal rows separated by `#e9eef3`
-  bottom borders; the last row's bottom border is dropped so the outer bottom edge is the
-  closing line.
-- The native table uses `border-collapse: collapse`; the CSS relies on that (no
-  `border-spacing`).
+  only for non-default styles.
 
 ---
 
 ## 5. Verification
 
-### 5.1 Static checks (snapshot PHP) — PASS
-- `php -l styles.php` → No syntax errors.
-- `php -l bootstrap.php` → No syntax errors.
+### 5.1 Static checks — PASS
+- CSS brace balance: 12 open / 12 close (balanced).
+- `php -l styles.php` → No syntax errors (unchanged).
+- `php -l bootstrap.php` → No syntax errors (unchanged).
 - `require_once` wiring in `bootstrap.php`: exactly 4 lines (config, admin, product, styles);
-  the `styles.php` require appears **exactly once** (line 31).
+  the `styles.php` require appears **exactly once**.
 - No duplicate hooks: a single `body_class` filter (`ani_gpa_add_body_class`) and a single
   `wp_enqueue_scripts` enqueue (`ani_gpa_enqueue_frontend_styles`, priority 20) in the module;
   the handle `ani-group-product-attributes-styles` is registered once (bootstrap.php) and
   enqueued once (styles.php) — names match.
 - No frontend JavaScript is enqueued by the module's frontend path.
+- Snapshot ↔ live parity: `diff` confirms the snapshot CSS is byte-identical to the live CSS;
+  `styles.php` and `bootstrap.php` are identical.
 
-### 5.2 CDP computed-style verification (re-run this session against the current live CSS) — PASS
-Fixture product **13143** (simple), Additional Information accordion expanded.
+### 5.2 CDP computed-style verification (corrected fixtures + cell-level zebra inspection) — PASS
+Fixtures: **17601** (simple, 8 attribute rows) and **17602** (variable, 3 attribute rows).
 `[CDP/HEADLESS EVIDENCE — NOT REAL-MOBILE VERIFIED]`
 
-| Style | Body class | Table border | Cell (th/td) borders | Last-row bottom |
-|-------|-----------|--------------|----------------------|-----------------|
-| `default` | **none** (feature-off) | `#E1E8ED` full grid (native) | `#E1E8ED` all sides (native) | `#E1E8ED` (native) |
-| `minimal` | `ani-gpa-style-minimal` | `#E9EEF3` top/bottom only; left/right removed | `#E9EEF3` top/bottom only; left/right removed | `#E9EEF3` (kept) |
-| `boxed` | `ani-gpa-style-boxed` | `#D3DDE4` all sides (outer border) | `#E9EEF3` bottom only; top/left/right removed | **removed** (`0px none`) |
+The zebra check inspects the **cell** backgrounds in an even row (2n) and an odd row (2n-1),
+because WooCommerce applies the zebra to the `th`/`td` cells, not the `tr` row.
 
-- `default` enqueues **no** GPA CSS and adds **no** GPA body class (confirmed: body class list
-  contains no `ani-gpa-style-*`).
+| Style | Body class | Even-row th/td bg | Odd-row th/td bg | th weight | td weight | th/td padding | Vertical borders |
+|-------|-----------|-------------------|------------------|-----------|-----------|---------------|------------------|
+| `default` | **none** | `rgba(242,244,247,0.5)` (native zebra) | `rgba(0,0,0,0)` (transparent) | 500 | 400 | 10.5px 15px | `#E1E8ED` (native) |
+| `minimal` | `ani-gpa-style-minimal` | `rgb(255,255,255)` (white) | `rgb(255,255,255)` (white) | 600 | 400 | 14px 15px | `0px` (removed) |
+| `boxed` | `ani-gpa-style-boxed` | `rgb(255,255,255)` (white) | `rgb(255,255,255)` (white) | 600 | 400 | 14px 15px | `0px` internal; `#D3DDE4` outer |
+
+Key confirmations:
+- **Zebra removed:** even-row `th`/`td` cells compute to `rgb(255,255,255)` for both `minimal`
+  and `boxed` (was `rgba(242,244,247,0.5)` natively).
+- **Default unaffected:** no GPA body class; even-row cells retain the native zebra
+  `rgba(242,244,247,0.5)`; native borders/weights/padding preserved.
+- **Semibold labels / regular values:** `th` weight 600, `td` weight 400 for both custom styles.
+- **Increased vertical padding:** `14px 15px` (was native `10.5px 15px`).
+- **No vertical borders:** `th`/`td` left borders `0px` for both custom styles; `boxed` adds a
+  `#D3DDE4` outer border (table top/left `1px`).
+- **Boxed last-row:** bottom border dropped (`0px none`) so the outer bottom edge is the
+  closing line.
 - `border-collapse` remains `collapse` in all three styles (native default; not overridden).
-- Native label/value alignment and font weights are preserved (th `500`, td `400`).
 
-### 5.3 Screenshots (desktop 1440px + mobile 390px) — captured & visually verified
-- `verify-{default,minimal,boxed}-{desktop,mobile}.png` in `temp/phase-3-4/`.
-- The three styles are visually distinct; RTL layout preserved; native label/value alignment
-  preserved.
+### 5.3 Screenshots (desktop 1440px + mobile 390px) — captured
+- `v2-{default,minimal,boxed}-{simple,variable}-{desktop,mobile}.png` in `temp/phase-3-4/`
+  (12 screenshots).
+- The three styles are visually distinct; RTL layout preserved.
 
-### 5.4 Accordion behavior — PASS
-- The Additional Information accordion `aria-expanded` toggles correctly; collapsed state uses
-  `height: 0` + overflow clipping; expanded state renders the table correctly. The GPA CSS does
-  not affect the native accordion mechanism.
-
-### 5.5 Native table baseline (for the spec-compliance note in §6)
-- Native table/row backgrounds: row 1 transparent, row 2 `rgba(242, 244, 247, 0.5)` — i.e. the
-  native table **has** alternating (zebra) row backgrounds.
-- Native label font-weight `500`, value font-weight `400`; native th padding `10.5px 15px`.
-
-### 5.6 Live state restored
-- The Theme Mod `anishop_gpa_settings` was restored to its original value
-  `{"table_style":"boxed","version":1}` after verification.
-
+### 5.4 Live state restored
+- The Theme Mod `anishop_gpa_settings` is `{"table_style":"boxed","version":1}` (the original
+  value) after verification.
 
 ---
 
 ## 6. Risks & open questions
 
-### 6.1 Spec-compliance note — `minimal` / `boxed` do not remove the native zebra striping
-The owner-approved visual specifications (roadmap §5.4) state for `minimal`:
-> "Uniform **white** background for the table and its rows (removes the native alternating row
-> backgrounds)."
-
-and for `boxed`:
-> "**White** background."
-
-The implemented CSS is **border-only** (it changes only physical border properties). It does
-**not** set a uniform white background, so the **native alternating row backgrounds remain
-visible** in both `minimal` and `boxed` (confirmed in §5.5: the native table has zebra
-striping). Likewise, the spec's "semibold labels" / "increased vertical cell padding" points
-were not implemented (the CSS leaves the native `font-weight: 500` labels and native padding
-unchanged).
-
-**This is a deliberate "border-only" design choice** (recorded in the prior session's
-highlights), but it **deviates from the literal approved spec** for the background/padding
-points. The owner should confirm whether:
-- (a) the border-only result is acceptable as the 3.4 result, or
-- (b) the `minimal` / `boxed` styles should additionally set a uniform white background (and
-  optionally semibold labels / increased padding) to fully match §5.4.
-
-If (b), a small CSS addition (e.g. `background: #fff` on the table/rows for the two custom
-styles) would be required and re-verified. **Not implemented in this task** (scope: mirror +
-commit only).
+### 6.1 Spec-compliance — RESOLVED
+The prior report's §6.1 note (border-only CSS deviating from the §5.4 spec) is **resolved**:
+the corrected CSS now sets a uniform white background (removing the native zebra), uses
+semibold labels, and increases vertical padding, fully matching the approved §5.4 visual
+specifications. Verified in §5.2.
 
 ### 6.2 Real-mobile verification not performed
 All frontend evidence is CDP/headless. Per project rules, CDP success does not imply
@@ -185,17 +188,13 @@ observed in the CDP runs), but a dedicated compatibility pass is listed under Ph
 ## 7. Not verified / not done in this task
 - Owner acceptance of the 3.4 result (explicitly **not** claimed).
 - Real-mobile (physical device) verification.
-- Any CSS change to add a uniform white background / semibold labels / increased padding
-  (see §6.1) — out of scope for this mirror+commit task.
 - i18n / asset finalization / full-module regression (Phase 3.5).
 
 ---
 
 ## 8. Next steps (for owner decision)
-1. Review the three styles (screenshots in `temp/phase-3-4/`) and the §6.1 spec-compliance
-   note.
-2. Decide (a) accept the border-only result, or (b) require the uniform-white-background
-   (and optional label/padding) additions to fully match §5.4.
-3. On approval, authorize the merge of `feat/phase-3-4-table-styles` into `main` (separate
+1. Review the three styles (screenshots in `temp/phase-3-4/`) and confirm the corrected CSS
+   matches the approved §5.4 spec.
+2. On approval, authorize the merge of `feat/phase-3-4-table-styles` into `main` (separate
    merge authorization, per project rules) and proceed to Phase 3.5.
 

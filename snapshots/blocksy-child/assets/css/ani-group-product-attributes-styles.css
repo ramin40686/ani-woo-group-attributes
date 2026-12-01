@@ -11,9 +11,10 @@
  *  - `minimal` (body class `ani-gpa-style-minimal`): uniform white background,
  *    horizontal row separators only (lighter color), no vertical separators,
  *    no outer table border, semibold labels, increased vertical padding.
- *  - `boxed` (body class `ani-gpa-style-boxed`): uniform white background,
- *    a clear outer border plus internal horizontal row separators, no
- *    internal vertical separators, semibold labels, increased vertical padding.
+ *  - `boxed` (body class `ani-gpa-style-boxed`): each attribute row is an
+ *    independent visual box (card) — white background, a thin perimeter
+ *    border, 4px rounded corners, and visible spacing between rows; no
+ *    internal vertical divider, semibold labels, increased vertical padding.
  *
  * Both styles:
  *  - are scoped to the native attributes table only (no other element is
@@ -24,20 +25,22 @@
  *    (font-weight 400);
  *  - increase the vertical cell padding for a cleaner, more spacious
  *    appearance;
- *  - introduce no border radius and no shadows (flat);
- *  - are RTL-safe (only physical border, background, font-weight, and
- *    padding properties are changed; no text-align or width changes);
+ *  - introduce no shadows (flat); `boxed` adds 4px row-box corner radii;
+ *  - are RTL-safe (only physical border, background, font-weight, padding,
+ *    and — for `boxed` — the table border model are changed; no text-align or
+ *    width changes);
  *  - are responsive-safe (no width or layout changes; the native `width:100%`
  *    table behavior is preserved on desktop and mobile).
  *
  * Border colors (neutral grays derived from the house border color #E1E8ED):
- *  - `#e9eef3` — lighter than the native #E1E8ED (minimal separators, boxed
- *    internal row separators);
- *  - `#d3dde4` — stronger than the native #E1E8ED (boxed outer border).
+ *  - `#e9eef3` — lighter than the native #E1E8ED (minimal separators);
+ *  - `#d3dde4` — stronger than the native #E1E8ED (boxed row-box borders).
  *
- * The native table uses `border-collapse: collapse`, so adjacent borders merge;
- * the rules below are written with that in mind (no reliance on
- * `border-spacing`).
+ * The native table uses `border-collapse: collapse` (adjacent borders merge and
+ * `border-spacing` is ignored). The `boxed` style switches the table to
+ * `border-collapse: separate` + `border-spacing` so each row can be a distinct
+ * box with its own perimeter border, 4px corner radii, and inter-row spacing;
+ * `minimal` keeps the native collapsed model.
  *
  * @package Anishop
  */
@@ -124,28 +127,54 @@
 }
 
 /* ==========================================================================
-   Boxed — clear outer border + internal horizontal row separators
+   Boxed — independent row boxes (cards)
    ========================================================================== */
 
-/* Wrap the table in a clear outer border (stronger than the minimal color). */
+/* Switch the table to the separate border model so each row can be a distinct
+   box with its own perimeter border, 4px rounded corners, and visible
+   inter-row spacing. `border-collapse: separate` is required for
+   `border-spacing` and cell `border-radius` to render as independent row
+   boxes (the native table uses `border-collapse: collapse`, which merges
+   adjacent borders and ignores `border-spacing`). The table's own border is
+   removed — each row box provides its own perimeter. `border-spacing: 0 8px`
+   keeps the two columns flush (no horizontal gap between label and value)
+   while opening an 8px vertical gap between rows. */
 .ani-gpa-style-boxed .woocommerce-product-attributes.shop_attributes {
-	border: 1px solid #d3dde4;
+	border-collapse: separate;
+	border-spacing: 0 8px;
+	border: 0;
+	background: transparent;
 }
 
-/* Remove the internal vertical (left/right) cell borders and the internal top
-   borders; keep only the horizontal row separators (bottom borders) in the
-   lighter color. */
+/* The row background is transparent so the inter-row gap shows the page
+   background (the row boxes appear to float). The cells keep the white
+   background from the Common section. */
+.ani-gpa-style-boxed .woocommerce-product-attributes.shop_attributes tr {
+	background: transparent;
+}
+
+/* Every cell: top + bottom borders, no left/right borders (no internal
+   vertical divider between label and value). */
 .ani-gpa-style-boxed .woocommerce-product-attributes.shop_attributes th,
 .ani-gpa-style-boxed .woocommerce-product-attributes.shop_attributes td {
-	border-top: 0;
-	border-bottom: 1px solid #e9eef3;
+	border-top: 1px solid #d3dde4;
+	border-bottom: 1px solid #d3dde4;
 	border-left: 0;
 	border-right: 0;
 }
 
-/* The last row's bottom border is dropped so the table's outer bottom border
-   (the clear #d3dde4 edge) is the closing line, not a double separator. */
-.ani-gpa-style-boxed .woocommerce-product-attributes.shop_attributes tr:last-child th,
-.ani-gpa-style-boxed .woocommerce-product-attributes.shop_attributes tr:last-child td {
-	border-bottom: 0;
+/* First cell (th) — the right edge of the row in RTL: right border + the
+   right rounded corners. */
+.ani-gpa-style-boxed .woocommerce-product-attributes.shop_attributes th {
+	border-right: 1px solid #d3dde4;
+	border-top-right-radius: 4px;
+	border-bottom-right-radius: 4px;
+}
+
+/* Last cell (td) — the left edge of the row in RTL: left border + the left
+   rounded corners. */
+.ani-gpa-style-boxed .woocommerce-product-attributes.shop_attributes td {
+	border-left: 1px solid #d3dde4;
+	border-top-left-radius: 4px;
+	border-bottom-left-radius: 4px;
 }

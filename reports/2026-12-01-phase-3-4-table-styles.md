@@ -4,6 +4,14 @@
 **Branch:** `feat/phase-3-4-table-styles`
 **Status:** The `minimal` / `boxed` CSS was corrected to fully match the owner-approved §5.4 visual specifications (Option B — correct the CSS to the approved spec; no design reopening). Verified end-to-end (CDP computed-style + screenshots) and mirrored into the repo snapshot. **Owner acceptance of the 3.4 result is NOT claimed** — the owner still approves the 3.4 result before 3.5 (roadmap §5.4 owner-approval point).
 
+> **Final Boxed correction (2026-12-01, branch `fix/phase-3-4-boxed-row-cards`):** the
+> `boxed` style was further corrected so each attribute row renders as an **independent
+> visual box** (thin perimeter border, 4px rounded corners, visible inter-row spacing). The
+> prior `boxed` used the native collapsed border model with only an outer table border plus
+> horizontal separators — it did **not** satisfy the §5.4 "independent row box" requirement.
+> See **§9** for the full record (technique, CSS, CDP evidence, geometry, screenshots,
+> regression).
+
 ---
 
 ## 1. Summary
@@ -194,7 +202,210 @@ observed in the CDP runs), but a dedicated compatibility pass is listed under Ph
 
 ## 8. Next steps (for owner decision)
 1. Review the three styles (screenshots in `temp/phase-3-4/`) and confirm the corrected CSS
-   matches the approved §5.4 spec.
-2. On approval, authorize the merge of `feat/phase-3-4-table-styles` into `main` (separate
-   merge authorization, per project rules) and proceed to Phase 3.5.
+   matches the approved §5.4 spec — including the final `boxed` row-box correction in §9.
+2. On approval, authorize the merge of `fix/phase-3-4-boxed-row-cards` (which contains the
+   `feat/phase-3-4-table-styles` history plus the boxed row-box correction) into `main`
+   (separate merge authorization, per project rules) and proceed to Phase 3.5.
 
+---
+
+## 9. Final Boxed Style Correction — independent row boxes (2026-12-01)
+
+> **Branch:** `fix/phase-3-4-boxed-row-cards` (created from `feat/phase-3-4-table-styles`
+> at `63b71ba`). **Scope:** CSS-only, `boxed` rules only. No PHP, no `styles.php` /
+> `bootstrap.php`, no template overrides, no HTML/DOM changes, no custom renderer, no
+> JavaScript, no product metadata / REST changes, no `minimal` / `default` changes.
+
+### 9.1 Why the previous `boxed` implementation did not satisfy §5.4
+
+The approved §5.4 spec requires that **each attribute row appears as an independent visual
+box** with a thin perimeter border, a **4px border radius**, and **visible spacing between
+rows**. The prior `boxed` CSS (commit `63b71ba`) did not achieve this:
+
+- It kept the native `border-collapse: collapse` model, in which **adjacent borders merge**
+  and **`border-spacing` is ignored** — so no inter-row gap could be produced.
+- It applied a single **outer table border** (`border: 1px solid #d3dde4`) plus **horizontal
+  cell separators** (`border-bottom: 1px solid #e9eef3`), with the last row's bottom border
+  dropped. The result was one bordered table with horizontal rules — **not** independent
+  row boxes.
+- It set **no `border-radius`** anywhere, so there were no rounded corners.
+
+CDP investigation of the prior state confirmed: `border-collapse: collapse`,
+`border-spacing: 0px`, `tableBorderRadius: 0px`, and **`interRowGaps: [0,0,0,0,0,0,0]`**
+(no geometric gap between any adjacent rows). This is a clear deviation from §5.4.
+
+### 9.2 The CSS-only technique selected
+
+Switch the table to the **separate border model** for `boxed` only, and build each row box
+from its two cells:
+
+- `border-collapse: separate` — required so that `border-spacing` and cell `border-radius`
+  render as independent boxes (the native `collapse` model ignores both).
+- `border-spacing: 0 8px` — **0** horizontal spacing (the label and value columns stay
+  flush, so there is no gap or divider between them) and **8px** vertical spacing (the
+  visible gap between rows).
+- `border: 0` on the table — the table's own border is removed; each row box provides its
+  own perimeter.
+- `background: transparent` on the table and `tr` — the inter-row gap shows the page
+  background, so the row boxes appear to float. The cells keep the white background from the
+  Common section.
+- **Every cell** gets `border-top` + `border-bottom` (`1px solid #d3dde4`) and **no**
+  left/right border (no internal vertical divider between label and value).
+- **First cell (`th`)** — the **right** edge of the row in RTL — gets `border-right`
+  (`1px solid #d3dde4`) + `border-top-right-radius: 4px` + `border-bottom-right-radius: 4px`.
+- **Last cell (`td`)** — the **left** edge of the row in RTL — gets `border-left`
+  (`1px solid #d3dde4`) + `border-top-left-radius: 4px` + `border-bottom-left-radius: 4px`.
+
+Together the two cells form a single rounded rectangle per row: the `th` supplies the right
+edge + right corners, the `td` supplies the left edge + left corners, and the shared
+top/bottom borders close the box.
+
+### 9.3 Why it works with the actual table markup and browser behavior
+
+- **Native markup** (WooCommerce `product-attributes.php`, v9.3.0): each row is
+  `<tr><th class="…__label">Label</th><td class="…__value">Value</td></tr>` — exactly two
+  cells, `th` first, `td` last. The browser auto-inserts a `<tbody>`. So `th` is always the
+  first cell and `td` always the last cell; the two-cell box model is reliable.
+- **RTL geometry** (CDP-verified): in the live RTL layout the `th` (label) is physically on
+  the **right** (`thRect.left ≈ 1105`, `right ≈ 1357`) and the `td` (value) on the **left**
+  (`tdRect.left ≈ 67`, `right ≈ 1105`). Assigning the right border/corners to `th` and the
+  left border/corners to `td` therefore produces a correctly-oriented box in RTL.
+- **Specificity:** the global `table { border-collapse: collapse }` and
+  `table { border-spacing: 0px }` rules (specificity 0,0,1) are overridden by the
+  `.ani-gpa-style-boxed .woocommerce-product-attributes.shop_attributes` rules (specificity
+  0,3,0). CDP confirmed the computed values are `separate` / `0px 8px` for `boxed` and
+  `collapse` / `0px` for `default` / `minimal`.
+- **No `display` change:** the table, `tbody`, `tr`, `th`, and `td` keep their native
+  `table` / `table-row-group` / `table-row` / `table-cell` display values (CDP-verified), so
+  native table semantics, the two-column layout, and responsive behavior are preserved. No
+  `display:block/flex/grid`, no pseudo-element boxes, no `border-radius` on `tr`.
+
+### 9.4 Exact CSS changes
+
+Only the `boxed` section of
+`assets/css/ani-group-product-attributes-styles.css` was replaced (plus the file-header
+comment describing `boxed`). The `Common` and `Minimal` sections are **unchanged**.
+
+```css
+/* Boxed — independent row boxes (cards) */
+.ani-gpa-style-boxed .woocommerce-product-attributes.shop_attributes {
+	border-collapse: separate;
+	border-spacing: 0 8px;
+	border: 0;
+	background: transparent;
+}
+.ani-gpa-style-boxed .woocommerce-product-attributes.shop_attributes tr {
+	background: transparent;
+}
+.ani-gpa-style-boxed .woocommerce-product-attributes.shop_attributes th,
+.ani-gpa-style-boxed .woocommerce-product-attributes.shop_attributes td {
+	border-top: 1px solid #d3dde4;
+	border-bottom: 1px solid #d3dde4;
+	border-left: 0;
+	border-right: 0;
+}
+.ani-gpa-style-boxed .woocommerce-product-attributes.shop_attributes th {
+	border-right: 1px solid #d3dde4;
+	border-top-right-radius: 4px;
+	border-bottom-right-radius: 4px;
+}
+.ani-gpa-style-boxed .woocommerce-product-attributes.shop_attributes td {
+	border-left: 1px solid #d3dde4;
+	border-top-left-radius: 4px;
+	border-bottom-left-radius: 4px;
+}
+```
+
+### 9.5 CDP computed-style evidence (boxed)
+
+Fixtures: **17601** (simple, 8 rows) and **17602** (variable, 3 rows).
+`[CDP/HEADLESS EVIDENCE — NOT REAL-MOBILE VERIFIED]`
+
+| Property | `boxed` (both fixtures) |
+|----------|-------------------------|
+| `border-collapse` | `separate` |
+| `border-spacing` | `0px 8px` |
+| table border (all 4 sides) | `0px none` (removed) |
+| `th` top / bottom / right border | `1px solid rgb(211,221,228)` (#d3dde4) |
+| `th` left border | `0px none` (no internal divider) |
+| `td` top / bottom / left border | `1px solid rgb(211,221,228)` (#d3dde4) |
+| `td` right border | `0px none` (no internal divider) |
+| `th` top-right / bottom-right radius | `4px` / `4px` |
+| `td` top-left / bottom-left radius | `4px` / `4px` |
+| table / `tr` background | `rgba(0,0,0,0)` (transparent) |
+| `th` / `td` background (odd **and** even rows) | `rgb(255,255,255)` (uniform white) |
+| `th` font-weight / `td` font-weight | `600` / `400` |
+| `th` / `td` padding | `14px 15px` |
+| `box-shadow` (table) | `none` |
+| `direction` | `rtl` |
+| `docScrollWidth` / `docClientWidth` | `1425` / `1425` (no horizontal overflow) |
+
+All §5 required behaviors are satisfied: (1) each row has its own perimeter border;
+(2) 4px rounded corners; (3) visible inter-row gap; (4) native two-column layout;
+(5) no vertical divider; (6) uniform white cells; (7) semibold labels; (8) regular values;
+(9) `14px 15px` padding; (10) no shadows; (11) RTL correct; (12) no horizontal overflow.
+
+### 9.6 Geometric measurements (real gaps between rows)
+
+CDP `getBoundingClientRect()` on each `<tr>` (simple fixture, 8 rows):
+
+| Row | top (px) | bottom (px) | height (px) |
+|-----|----------|-------------|-------------|
+| 1 | 1769.28 | 1824.03 | 54.75 |
+| 2 | 1832.03 | 1886.78 | 54.75 |
+| 3 | 1894.78 | 1949.53 | 54.75 |
+| 4 | 1957.53 | 2012.28 | 54.75 |
+| 5 | 2020.28 | 2075.03 | 54.75 |
+| 6 | 2083.03 | 2137.78 | 54.75 |
+| 7 | 2145.78 | 2200.53 | 54.75 |
+| 8 | 2208.53 | 2263.28 | 54.75 |
+
+**Inter-row gaps** (`row[i].top − row[i−1].bottom`): **`[8, 8, 8, 8, 8, 8, 8]`** — a real,
+measured **8px** gap between every pair of adjacent row boxes (was `[0,0,0,0,0,0,0]` before).
+Variable fixture (3 rows): gaps **`[8, 8]`**. This is geometric evidence of genuine spacing,
+not merely separated borders.
+### 9.7 Screenshots (filenames and viewports)
+
+All in `temp/phase-3-4/`. Desktop = 1440px; mobile = 390px CDP viewport
+(`[CDP/HEADLESS EVIDENCE — NOT REAL-MOBILE VERIFIED]` — a CDP mobile viewport is **not**
+real-device verification).
+
+- **Boxed (corrected):** `boxed-boxed-simple-desktop.png`, `boxed-boxed-simple-mobile.png`,
+  `boxed-boxed-variable-desktop.png`, `boxed-boxed-variable-mobile.png`.
+- **Cropped table close-ups (2× scale):** `boxed-crop-simple.png`, `boxed-crop-variable.png`
+  (boxed), `boxed-crop-default.png`, `boxed-crop-minimal.png` (regression comparison).
+- **Regression full-page:** `boxed-default-{simple,variable}-{desktop,mobile}.png`,
+  `boxed-minimal-{simple,variable}-{desktop,mobile}.png`.
+
+The cropped boxed screenshots clearly show independent rounded row boxes with visible white
+gaps between them; the label is on the right (RTL) and the value on the left.
+
+### 9.8 Default and Minimal regression results
+
+| Check | `default` | `minimal` |
+|-------|-----------|-----------|
+| GPA body class | **none** | `ani-gpa-style-minimal` |
+| GPA CSS enqueued | **no** | yes |
+| `border-collapse` | `collapse` (native) | `collapse` (native) |
+| Even-row `th`/`td` bg | `rgba(242,244,247,0.5)` (**native zebra preserved**) | `rgb(255,255,255)` (uniform white) |
+| Vertical (left/right) cell borders | `1px` (native) | `0px` (removed) |
+| Row corner radii | `0px` | `0px` (**did not acquire boxed radii**) |
+| Inter-row gaps | `[0,0,…]` | `[0,0,…]` (**did not acquire boxed spacing**) |
+| `th` / `td` font-weight | `500` / `400` (native) | `600` / `400` |
+| `th` / `td` padding | `10.5px 15px` (native) | `14px 15px` |
+
+`default` is byte-for-byte the native appearance (no GPA CSS, no body class, native zebra +
+borders). `minimal` is unchanged from the accepted implementation (uniform white, no vertical
+borders, subtle horizontal separators, no radii, no inter-row spacing). Neither style
+accidentally acquired the boxed row radii or inter-row spacing.
+
+### 9.9 Remaining limitations
+
+- **Real-mobile not verified:** all evidence is CDP/headless; physical-device (iPhone 12 Pro
+  via Local Live Link) verification of the boxed row boxes is recommended before final
+  acceptance (project rule: CDP success ≠ real-mobile success).
+- **`persian-woocommerce` coexistence:** the boxed table was verified on the live site with
+  `persian-woocommerce` active (no breakage observed in the CDP runs); a dedicated
+  compatibility pass remains under Phase 3.5 (roadmap §5.5, R6).
+- **Owner acceptance not claimed:** the boxed row-box correction is implemented and
+  technically verified, but Phase 3.4 is **not** marked owner-accepted or fully complete.

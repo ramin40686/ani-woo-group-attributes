@@ -563,7 +563,7 @@ B2-20 (save-button behavior), B2-21 (native coexistence), B2-22 (native order pr
 **Verification steps**
 - Static: `php -l`; confirm no product-meta write in GPA code; confirm REST
   `permission_callback` + nonce.
-- Runtime (admin, fixture 13143 simple / 17028 variable): load a group; confirm native
+- Runtime (admin, fixture 17601 simple / 17602 variable): load a group; confirm native
   rows inserted in order; confirm select2 initialized on inserted rows [3-VERIFY R1].
 - Runtime: load the same group twice; confirm no duplicate rows.
 - Runtime: load two groups sharing an attribute; confirm the shared attribute appears once.
@@ -766,8 +766,8 @@ responsive/browser-level checks; the **real-device** portion of B2-32 is Phase 4
    and loads; no untranslated strings on any GPA admin screen.
 2. Assets load conditionally and are versioned by `filemtime`; no duplicate enqueues; no
    frontend JS.
-3. The full flow works end-to-end on both fixtures (13143 simple, 17028 variable): create
-   group → load → native value selection → styled frontend.
+3. The full flow works end-to-end on both browser-test fixtures (17601 simple, 17602
+   variable): create group → load → native value selection → styled frontend.
 4. Security review passes: every write path has nonce + capability; all output escaped;
    all input sanitized; safe unserialization used; no raw SQL.
 5. The 14 existing child-theme modules remain functional (no regression).
@@ -901,8 +901,10 @@ introduces one of these is out of conformance.
 
 ### 7.5 Testing strategy (S1 §15, S13, S3)
 
-- **Fixtures**: Simple **13143** (Philips OneBlade) and Variable **17028** (OnePlus 15,
-  16 variations) — the permanent GPA test fixtures (D23). Duplicates may be created.
+- **Fixtures**: the original source products are Simple **13143** (Philips OneBlade) and
+  Variable **17028** (OnePlus 15, 16 variations) — the permanent GPA fixtures (D23). They
+  are **never** used as test targets. All browser-based testing uses the hidden copies
+  **17601** (Simple) and **17602** (Variable) only. Duplicates may be created.
 - **Isolation boundary**: test only on the fixtures and explicitly-created GPA test
   fixtures; never on unrelated products, orders, inventory, pricing, or global settings.
 - **Test naming**: test-only products/attributes/terms use the `GPA TEST — ` prefix.

@@ -118,39 +118,37 @@ Phase 3.5 sub-items:
 Phase 4 (real-environment integration testing): **NOT DONE**.
 Phase 5 (optimization and finalization): **NOT DONE**.
 
-## 6. Remaining-work plan (consolidated)
+## 6. Remaining execution plan (consolidated)
 
-Remaining work maps cleanly onto the **existing** roadmap phases — no new artificial
-boundaries are introduced.
+Remaining work maps onto the **existing** three-phase structure (3.5 → 4 → 5). The
+completion path is explicit below. Browser-based testing uses the hidden fixtures
+**17601** (Simple) and **17602** (Variable) only; the original source products
+**13143** / **17028** are **never** used as test targets.
 
-### Phase 3.5 — Module finalization (browser-based; **no** real device)
-1. **i18n completion**
-   - Route the group-editor remove button's hardcoded `aria-label="Remove"`
-     (`assets/js/ani-group-product-attributes-admin.js:85`) through i18n (small JS + i18n
-     change; previously documented as a non-blocking finding).
-   - Create the module `.pot` (`languages/anishop.pot`).
-2. **Asset finalization** — confirm conditional loading (network inspection), `filemtime`
-   versioning, no duplicate enqueues, no frontend JS.
-3. **Module integration** — full flow end-to-end on **both** fixtures (13143 simple,
-   17028 variable): create group → load → native value selection → save → styled frontend
-   (all three styles).
-4. **Security review** — final consolidated pass (nonces, capabilities, sanitization,
-   escaping, safe unserialization, no raw SQL).
-5. **Regression** — confirm the 14 existing child-theme modules remain functional; no
-   Blocksy Pro dependency; no Blocksy core changes.
-6. **Performance** — confirm conditional assets, cached registry reads, no raw SQL, no N+1.
-7. **Compatibility** — `persian-woocommerce` + Blocksy Free + WC 11.3.1 coexist.
-8. **Browser-level responsive checks** — desktop + mobile **viewport**, RTL (screenshots).
+### Phase 3.5 — Module Finalization (browser-based; **no** real device)
+Completion criteria:
+1. Fix the hardcoded `aria-label="Remove"`
+   (`assets/js/ani-group-product-attributes-admin.js:85`) using the existing i18n
+   conventions (English source + Persian `fa_IR.po`/`.mo`).
+2. Generate and validate the module POT file (`languages/anishop.pot`).
+3. Verify conditional asset loading, `filemtime` versioning, and the absence of duplicate
+   or unnecessary assets (no frontend JS).
+4. Run the complete workflow on fixtures **17601** and **17602**: Group CRUD → Load →
+   native attributes → save → frontend (all three table styles).
+5. Complete security, regression, performance, and compatibility checks.
+6. Complete RTL/Persian desktop and mobile-**viewport** browser testing (screenshots).
+7. **Do not** perform real-device testing in this phase.
 
-### Phase 4 — Integration and testing in the real Anishop environment
-- **Real-device** mobile testing via Local Live Link (owner's iPhone 12 Pro).
-- Performance audits (`need_for_speed`).
-- Exhaustive error states + catalog visibility.
-- Full admin CRUD + load + frontend re-verification in the real environment.
+### Phase 4 — Real-Environment Verification
+- Real-device testing using the owner's iPhone 12 Pro and Local Live Link.
+- Verify actual mobile behavior and any remaining integration issues.
+- Complete only the **necessary** real-environment performance and error-state checks.
 
-### Phase 5 — Optimization and finalization
-- Remove unused code; optimize assets; final security/escaping review; performance review;
-  compatibility; documentation; rollback instructions; final report.
+### Phase 5 — Conditional Finalization
+- **Not** an open-ended mandatory development phase.
+- Perform **only** fixes or cleanup justified by findings from Phases 3.5 and 4.
+- If no outstanding issues remain, mark Phase 5 **NOT REQUIRED** and prepare the final
+  completion report.
 
 > **Boundary note:** browser-based responsive/viewport testing belongs to **Phase 3.5**;
 > real-device Live Link testing belongs to **Phase 4**. The `aria-label="Remove"`
@@ -190,9 +188,10 @@ boundaries are introduced.
    Phase 3.5 i18n completion; low severity (not visible text).
 2. **Missing `.pot`** — `languages/anishop.pot` does not exist; required for future
    translation maintenance. Phase 3.5 deliverable.
-3. **End-to-end on the original fixtures** — Phase 3.3 CDP tests used hidden copies
-   (17601/17602); a full end-to-end pass on the original fixtures (13143/17028) is a
-   Phase 3.5 verification task.
+3. **End-to-end on the browser-test fixtures** — Phase 3.3 CDP tests used the hidden
+   copies (17601/17602); a full end-to-end pass on the browser-test fixtures (17601
+   Simple / 17602 Variable) is a Phase 3.5 verification task. The original source
+   products (13143/17028) are never used as test targets.
 4. **Real-mobile** — all prior browser evidence is `[CDP/HEADLESS EVIDENCE — NOT
    REAL-MOBILE VERIFIED]`; real-device verification is Phase 4.
 

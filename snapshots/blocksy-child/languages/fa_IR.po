@@ -9,6 +9,8 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+msgid " (invalid or not a Global Attribute)."
+msgstr " (نامعتبر یا ویژگی سراسری نیست)."
 
 msgid "A global policy (not per-product). The native selection remains authoritative."
 msgstr "یک سیاست سراسری (نه به‌ازای هر محصول). انتخاب بومی همچنان مرجع است."
@@ -16,11 +18,26 @@ msgstr "یک سیاست سراسری (نه به‌ازای هر محصول). ا�
 msgid "Account"
 msgstr "حساب کاربری"
 
+msgid "Actions"
+msgstr "عملیات"
+
 msgid "Active Item Color"
 msgstr "رنگ آیتم فعال"
 
+msgid "Add"
+msgstr "افزودن"
+
 msgid "Add Item"
 msgstr "افزودن آیتم"
+
+msgid "Add New"
+msgstr "افزودن جدید"
+
+msgid "Add New Attribute Group"
+msgstr "افزودن گروه ویژگی جدید"
+
+msgid "Add New Group"
+msgstr "افزودن گروه جدید"
 
 msgid "Add row"
 msgstr "افزودن ردیف"
@@ -28,8 +45,20 @@ msgstr "افزودن ردیف"
 msgid "Add to cart"
 msgstr "افزودن به سبد خرید"
 
+msgid "Added: %s"
+msgstr "افزوده شد: %s"
+
 msgid "After adding the file, refresh the settings page."
 msgstr "پس از اضافه‌شدن فایل، صفحه تنظیمات را Refresh کنید."
+
+msgid "All Attribute Groups"
+msgstr "همهٔ گروه‌های ویژگی"
+
+msgid "Anishop"
+msgstr "Anishop"
+
+msgid "Anishop Attribute Groups"
+msgstr "گروه‌های ویژگی آنی"
 
 msgid "Anishop Icons"
 msgstr "آیکن‌های Anishop"
@@ -37,8 +66,20 @@ msgstr "آیکن‌های Anishop"
 msgid "Anishop Search Box"
 msgstr "آنی باکس جستجو"
 
+msgid "Anishop child theme settings."
+msgstr "تنظیمات قالب فرزند Anishop."
+
 msgid "Appearance"
 msgstr "ظاهر"
+
+msgid "Attribute Group"
+msgstr "گروه ویژگی"
+
+msgid "Attribute Groups"
+msgstr "گروه‌های ویژگی"
+
+msgid "Attributes"
+msgstr "ویژگی‌ها"
 
 msgid "Background color"
 msgstr "رنگ پس‌زمینه"
@@ -63,6 +104,9 @@ msgstr "رنگ حاشیه"
 
 msgid "Border width (px)"
 msgstr "ضخامت حاشیه (پیکسل)"
+
+msgid "Boxed"
+msgstr "جعبه‌ای"
 
 msgid "Buy Box Container"
 msgstr "کانتینر Buy Box"
@@ -127,8 +171,17 @@ msgstr "متن سفارشی وقتی جستجو نتیجه‌ای ندارد. ب
 msgid "Dark"
 msgstr "تیره"
 
+msgid "Default"
+msgstr "پیش‌فرض"
+
 msgid "Default Attributes"
 msgstr "ویژگی‌های پیش‌فرض"
+
+msgid "Delete"
+msgstr "حذف"
+
+msgid "Delete this group? This cannot be undone."
+msgstr "این گروه حذف شود؟ این عمل قابل بازگشت نیست."
 
 msgid "Desktop Buy Box"
 msgstr "Buy Box دسکتاپ"
@@ -142,8 +195,20 @@ msgstr "نمایش درون‌خطی تغییرات"
 msgid "Display Variations Inline settings saved."
 msgstr "تنظیمات نمایش درون‌خطی تغییرات ذخیره شد."
 
+msgid "Display settings saved."
+msgstr "تنظیمات نمایش ذخیره شد."
+
+msgid "Drag to reorder. The order is the initial insertion sequence when the group is loaded into a product."
+msgstr "برای تغییر ترتیب بکشید. این ترتیب، توالی اولیهٔ درج هنگام بارگذاری گروه در محصول است."
+
 msgid "Dropdown width (px)"
 msgstr "عرض منوی کشویی (پیکسل)"
+
+msgid "Edit"
+msgstr "ویرایش"
+
+msgid "Edit Attribute Group"
+msgstr "ویرایش گروه ویژگی"
 
 msgid "Elevated"
 msgstr "برجسته"
@@ -181,6 +246,12 @@ msgstr "فعال"
 msgid "Error text"
 msgstr "متن خطا"
 
+msgid "Failed to add: %s"
+msgstr "افزودن ناموفق بود: %s"
+
+msgid "Failed to load the group: %s"
+msgstr "بارگذاری گروه ناموفق بود: %s"
+
 msgid "Fallback Renderer"
 msgstr "Renderer جایگزین"
 
@@ -189,6 +260,9 @@ msgstr "رنگ حالت Focus"
 
 msgid "General"
 msgstr "عمومی"
+
+msgid "Global Attributes"
+msgstr "ویژگی‌های سراسری"
 
 msgid "Global Buy Box rows"
 msgstr "ردیف‌های سراسری Buy Box"
@@ -217,6 +291,9 @@ msgstr "اگر آیکن دلخواه می‌خواهید"
 msgid "In stock text"
 msgstr "متن «موجود»"
 
+msgid "Invalid request."
+msgstr "درخواست نامعتبر است."
+
 msgid "Items"
 msgstr "آیتم‌ها"
 
@@ -241,11 +318,23 @@ msgstr "پیوند (URL)"
 msgid "Live results"
 msgstr "نتایج زنده"
 
+msgid "Load"
+msgstr "بارگذاری"
+
+msgid "Loaded attributes are added to the native attribute list above. Select terms/values for each attribute, then use the native “Save attributes” button to persist them."
+msgstr "ویژگی‌های بارگذاری‌شده به فهرست بومی ویژگی‌های بالا افزوده می‌شوند. برای هر ویژگی، اصطلاحات/مقادیر را انتخاب کنید، سپس از دکمهٔ بومی «ذخیره ویژگی‌ها» برای ذخیره استفاده کنید."
+
+msgid "Loading…"
+msgstr "در حال بارگذاری…"
+
 msgid "Log In"
 msgstr "ورود"
 
 msgid "Max width (px)"
 msgstr "بیشینهٔ عرض (پیکسل)"
+
+msgid "Minimal"
+msgstr "حداقلی"
 
 msgid "Mobile Bottom Navbar"
 msgstr "نوار پیمایش پایین موبایل"
@@ -274,6 +363,9 @@ msgstr "جابه‌جایی به بالا"
 msgid "My Account"
 msgstr "حساب کاربری"
 
+msgid "Name"
+msgstr "نام"
+
 msgid "Navbar Background"
 msgstr "پس‌زمینه نوار"
 
@@ -286,17 +378,41 @@ msgstr "تنظیمات نوار پیمایش ذخیره شد."
 msgid "Navbar settings saved. Some items were not saved because they were invalid (for example a link item without a URL)."
 msgstr "تنظیمات نوار پیمایش ذخیره شد. برخی آیتم‌ها به دلیل نامعتبر بودن (مثلا‌ً یک آیتم پیوند بدون URL) ذخیره نشدند."
 
+msgid "New Attribute Group"
+msgstr "گروه ویژگی جدید"
+
+msgid "Next"
+msgstr "بعدی"
+
 msgid "No"
 msgstr "بدون"
 
 msgid "No Border"
 msgstr "بدون کادر"
 
+msgid "No Global Attributes are available. Create one in Products → Attributes first."
+msgstr "هیچ ویژگی سراسری در دسترس نیست. ابتدا در محصولات ← ویژگی‌ها یکی بسازید."
+
 msgid "No JavaScript"
 msgstr "بدون JavaScript"
 
+msgid "No attribute groups found"
+msgstr "هیچ گروه ویژگی‌ای یافت نشد"
+
+msgid "No attribute groups found in Trash"
+msgstr "هیچ گروه ویژگی‌ای در سطل آشغال یافت نشد"
+
+msgid "No attributes in this group yet. Add one above."
+msgstr "هنوز ویژگی‌ای در این گروه نیست. یکی در بالا اضافه کنید."
+
 msgid "No external resources"
 msgstr "بدون منابع خارجی"
+
+msgid "No groups yet. Create your first group to get started."
+msgstr "هنوز گروهی وجود ندارد. برای شروع، اولین گروه خود را بسازید."
+
+msgid "No new attributes were added (all were already present)."
+msgstr "هیچ ویژگی جدیدی افزوده نشد (همه قبلا‌ً وجود داشتند)."
 
 msgid "No results text"
 msgstr "متن «بدون نتیجه»"
@@ -313,6 +429,9 @@ msgstr "در دسکتاپ، Buy Box را در ستون جداگانه (ستون 
 msgid "On mobile, keep a compact price + add-to-cart bar pinned to the bottom of the screen while scrolling the product page. It reuses the native purchase flow and sits above the mobile bottom navigation when that is enabled."
 msgstr "در موبایل، یک نوار فشردهٔ قیمت + افزودن به سبد خرید را هنگام اسکرول صفحهٔ محصول به پایین صفحه می‌چسباند. از جریان خرید بومی استفاده می‌کند و وقتی نوار پیمایش پایین موبایل فعال باشد، بالای آن قرار می‌گیرد."
 
+msgid "Only published groups can be loaded."
+msgstr "فقط گروه‌های منتشرشده قابل بارگذاری هستند."
+
 msgid "Orange"
 msgstr "نارنجی"
 
@@ -322,17 +441,26 @@ msgstr "متن «ناموجود»"
 msgid "Outline (border only)"
 msgstr "خطی (فقط حاشیه)"
 
+msgid "Page %1$d of %2$d"
+msgstr "صفحه %1$d از %2$d"
+
 msgid "Placeholder"
 msgstr "Placeholder (متن داخل کادر)"
 
 msgid "Placeholder color"
 msgstr "رنگ Placeholder"
 
+msgid "Please select a group."
+msgstr "لطفاً یک گروه انتخاب کنید."
+
 msgid "Preferably"
 msgstr "ترجیحا‌ً"
 
 msgid "Preview"
 msgstr "پیش‌نمایش"
+
+msgid "Previous"
+msgstr "قبلی"
 
 msgid "Project Icons"
 msgstr "آیکن‌های پروژه"
@@ -370,6 +498,12 @@ msgstr "سبک ردیف"
 msgid "Save Changes"
 msgstr "ذخیره تغییرات"
 
+msgid "Save the product first, then load a group."
+msgstr "ابتدا محصول را ذخیره کنید، سپس یک گروه بارگذاری کنید."
+
+msgid "Search Attribute Groups"
+msgstr "جستجوی گروه‌های ویژگی"
+
 msgid "Search Box"
 msgstr "باکس جستجو"
 
@@ -378,6 +512,12 @@ msgstr "باکس جستجو به پیش‌فرض‌ها بازنشانی شد."
 
 msgid "Search Box settings saved."
 msgstr "تنظیمات باکس جستجو ذخیره شد."
+
+msgid "Select a group"
+msgstr "یک گروه انتخاب کنید"
+
+msgid "Select terms/values for the loaded attributes, then use the native “Save attributes” button."
+msgstr "برای ویژگی‌های بارگذاری‌شده، اصطلاحات/مقادیر را انتخاب کنید، سپس از دکمهٔ بومی «ذخیره ویژگی‌ها» استفاده کنید."
 
 msgid "Selected value"
 msgstr "مقدار انتخاب‌شده"
@@ -412,6 +552,9 @@ msgstr "نمایش وضعیت موجودی در نتایج."
 msgid "Show thumbnails"
 msgstr "نمایش تصویر محصولات"
 
+msgid "Skipped (already present): %s"
+msgstr "رد شد (قبلا‌ً وجود داشت): %s"
+
 msgid "Small size"
 msgstr "حجم کم"
 
@@ -423,6 +566,9 @@ msgstr "خاکستری ملایم"
 
 msgid "Solid (filled background)"
 msgstr "پر (پس‌زمینهٔ تک‌رنگ)"
+
+msgid "Some attributes were not saved:"
+msgstr "برخی ویژگی‌ها ذخیره نشدند:"
 
 msgid "Spacing between controls (px)"
 msgstr "فاصلهٔ بین کنترل‌ها (پیکسل)"
@@ -438,6 +584,12 @@ msgstr "مرحله ۴"
 
 msgid "Stage 5"
 msgstr "مرحله ۵"
+
+msgid "Stale references (not loaded): %s"
+msgstr "ارجاعات منقضی‌شده (بارگذاری نشد): %s"
+
+msgid "Status"
+msgstr "وضعیت"
 
 msgid "Subtle"
 msgstr "ظریف"
@@ -484,6 +636,21 @@ msgstr "بیشینهٔ عرض باکس جستجو. باکس هرگز از ظرف
 msgid "The navbar is currently disabled."
 msgstr "نوار پیمایش در حال حاضر غیرفعال است."
 
+msgid "The product_id parameter is required."
+msgstr "پارامتر product_id الزامی است."
+
+msgid "The product_id parameter must be a positive integer."
+msgstr "پارامتر product_id باید یک عدد صحیح مثبت باشد."
+
+msgid "The referenced group does not exist."
+msgstr "گروه مورد اشاره وجود ندارد."
+
+msgid "The referenced post is not a valid WooCommerce product."
+msgstr "محتوای مورد اشاره یک محصول معتبر ووکامرس نیست."
+
+msgid "The referenced product does not exist."
+msgstr "محصول مورد اشاره وجود ندارد."
+
 msgid "The text shown inside the empty search input. Leave empty to use the Blocksy default."
 msgstr "متنی که داخل کادر جستجوی خالی نمایش داده می‌شود. برای استفاده از مقدار پیش‌فرض Blocksy خالی بگذارید."
 
@@ -495,6 +662,9 @@ msgstr "مشکلی در جستجو پیش آمد. لطفاً دوباره تلا
 
 msgid "These rows apply ONLY to this product. They appear at the TOP of the Buy Box, above the price. They do not modify the global Buy Box rows (set under Appearance → Anishop → Buy Box Container) or any other product."
 msgstr "این ردیف‌ها فقط برای همین محصول اعمال می‌شوند. در بالای Buy Box، بالای قیمت نمایش داده می‌شوند. آن‌ها ردیف‌های سراسری Buy Box (که در ظاهر ← Anishop ← کانتینر Buy Box تنظیم می‌شوند) یا هیچ محصول دیگری را تغییر نمی‌دهند."
+
+msgid "This Global Attribute no longer exists or is no longer registered. Remove it, or re-select a valid attribute."
+msgstr "این ویژگی سراسری دیگر وجود ندارد یا دیگر ثبت نشده است. آن را حذف کنید یا یک ویژگی معتبر انتخاب کنید."
 
 msgid "Three-column layout"
 msgstr "چیدمان سه‌ستونه"
@@ -514,6 +684,9 @@ msgstr "استفاده از گروه ویژگی‌ها برای این محصو�
 msgid "Used for product-level / custom attributes."
 msgstr "برای ویژگی‌های سطح محصول / سفارشی استفاده می‌شود."
 
+msgid "View Attribute Group"
+msgstr "نمایش گروه ویژگی"
+
 msgid "When disabled, the Key Features section is hidden on single product pages. Saved Key Features are not deleted and will reappear when the switch is turned back on."
 msgstr "در حالت غیرفعال، بخش ویژگی‌های کلیدی در صفحات تک‌محصولی پنهان می‌شود. ویژگی‌های کلیدی ذخیره‌شده حذف نمی‌شوند و پس از فعال‌سازی مجدد دوباره نمایش داده می‌شوند."
 
@@ -526,5 +699,84 @@ msgstr "هنوز در حال جستجو هستیم..."
 msgid "You can prepare a lightweight, monochrome SVG file and place it in the path below:"
 msgstr "می‌توانید یک فایل SVG سبک و تک‌رنگ تهیه کنید و آن را در مسیر زیر قرار دهید:"
 
+msgid "You do not have permission to edit this product."
+msgstr "شما اجازهٔ ویرایش این محصول را ندارید."
+
+msgid "You do not have permission to manage theme options."
+msgstr "شما اجازهٔ مدیریت گزینه‌های قالب را ندارید."
+
+msgid "You do not have permission to save display settings."
+msgstr "شما اجازهٔ ذخیرهٔ تنظیمات نمایش را ندارید."
+
 msgid "valid"
 msgstr "معتبر"
+
+msgid "استاندارد: ظاهر پیش‌فرض ووکامرس/بلاکسی. حداقلی: نمایش ساده و سبک‌تر. جعبه‌ای: نمایش با حاشیه و کادر مشخص."
+msgstr "استاندارد: ظاهر پیش‌فرض ووکامرس/بلاکسی. حداقلی: نمایش ساده و سبک‌تر. جعبه‌ای: نمایش با حاشیه و کادر مشخص."
+
+msgid "اسلایدر هیرو"
+msgstr "اسلایدر هیرو"
+
+msgid "باکس جستجو"
+msgstr "باکس جستجو"
+
+msgid "برای سفارشی‌سازی ماژول‌های قالب فرزند بلاکسی، از مسیرهای زیر استفاده کنید:"
+msgstr "برای سفارشی‌سازی ماژول‌های قالب فرزند بلاکسی، از مسیرهای زیر استفاده کنید:"
+
+msgid "تنظیمات نمایش"
+msgstr "تنظیمات نمایش"
+
+msgid "ذخیره تنظیمات نمایش"
+msgstr "ذخیره تنظیمات نمایش"
+
+msgid "راهنمای تنظیمات"
+msgstr "راهنمای تنظیمات"
+
+msgid "سبک نمایش جدول ویژگی‌ها"
+msgstr "سبک نمایش جدول ویژگی‌ها"
+
+msgid "نمایش درون‌خطی تغییرات"
+msgstr "نمایش درون‌خطی تغییرات"
+
+msgid "نوار پیمایش پایین موبایل"
+msgstr "نوار پیمایش پایین موبایل"
+
+msgid "ویژگی‌های کلیدی"
+msgstr "ویژگی‌های کلیدی"
+
+msgid "پیشخوان ← اسلایدر هیرو"
+msgstr "پیشخوان ← اسلایدر هیرو"
+
+msgid "پیشخوان ← محصولات ← گروه ویژگی‌های آنی"
+msgstr "پیشخوان ← محصولات ← گروه ویژگی‌های آنی"
+
+msgid "پیشخوان ← نمایش ← Anishop ← تب باکس جستجو"
+msgstr "پیشخوان ← نمایش ← Anishop ← تب باکس جستجو"
+
+msgid "پیشخوان ← نمایش ← Anishop ← تب نمایش درون‌خطی تغییرات"
+msgstr "پیشخوان ← نمایش ← Anishop ← تب نمایش درون‌خطی تغییرات"
+
+msgid "پیشخوان ← نمایش ← Anishop ← تب نوار پیمایش پایین موبایل"
+msgstr "پیشخوان ← نمایش ← Anishop ← تب نوار پیمایش پایین موبایل"
+
+msgid "پیشخوان ← نمایش ← Anishop ← تب ویژگی‌های کلیدی"
+msgstr "پیشخوان ← نمایش ← Anishop ← تب ویژگی‌های کلیدی"
+
+msgid "پیشخوان ← نمایش ← Anishop ← تب کانتینر Buy Box"
+msgstr "پیشخوان ← نمایش ← Anishop ← تب کانتینر Buy Box"
+
+msgid "کانتینر Buy Box"
+msgstr "کانتینر Buy Box"
+
+msgid "گروه ویژگی‌های آنی"
+msgstr "گروه ویژگی‌های آنی"
+
+msgid "گروه‌های ویژگی"
+msgstr "گروه‌های ویژگی"
+
+msgid "— Select a Global Attribute —"
+msgstr "— یک ویژگی سراسری انتخاب کنید —"
+
+msgid "— Select a group —"
+msgstr "— یک گروه انتخاب کنید —"
+

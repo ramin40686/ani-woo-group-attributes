@@ -69,8 +69,8 @@ point. It is the single planning artifact that Phase 3.1+ will execute against.
 | Phase 3.0 | Implementation roadmap (this document) | **COMPLETE (2026-11-27)** |
 | Phase 3.1 | Module foundation (CPT, admin menu, config) | **COMPLETE — OWNER APPROVED** (final commit `b8c70fd`) |
 | Phase 3.2 | Group editor (admin CRUD + reference validation) | **COMPLETE — OWNER APPROVED (2026-11-29)** — final HEAD `1bd190d` |
-| Phase 3.3 | Product Data → Attributes integration (Load) | NOT STARTED — [OWNER-APPROVAL] (pending) |
-| Phase 3.4 | Frontend uniform table styles (CSS-only) | NOT STARTED — [OWNER-APPROVAL] |
+| Phase 3.3 | Product Data → Attributes integration (Load) | **COMPLETE — OWNER ACCEPTED (2026-11-30)** — merged into `main` (2026-12-01) |
+| Phase 3.4 | Frontend uniform table styles (CSS-only) | **COMPLETE — OWNER ACCEPTED (2026-12-01)** — merged into `main` (2026-12-01) |
 | Phase 3.5 | i18n, asset finalization, module integration & regression | NOT STARTED — [OWNER-APPROVAL] |
 | Phase 4 | Integration and testing in the real Anishop environment | NOT STARTED (unchanged) |
 | Phase 5 | Optimization and finalization | NOT STARTED (unchanged) |
@@ -723,6 +723,18 @@ owner still approves the 3.4 **result** (all three styles verified end-to-end) b
 **Objective:** finalize internationalization (English source + Persian), finalize asset
 loading, and confirm the complete module integrates cleanly with the child theme and the
 live environment with no regression.
+
+**Status note (2026-12-02 audit):** the i18n sub-scope is **partially complete**. The
+Persian admin translations were finished ahead of 3.5 (branch
+`fix/persian-admin-translations`, merged into `main` 2026-12-02 as `6466ae5`): all 87 GPA
+`fa_IR.po` msgids are translated, `fa_IR.mo` is regenerated and runtime-verified. The
+remaining 3.5 i18n work is (a) the module `.pot` file (`languages/anishop.pot`) and
+(b) routing the group-editor remove button's hardcoded `aria-label="Remove"`
+(`assets/js/ani-group-product-attributes-admin.js:85`) through i18n — a small JS + i18n
+change previously documented as a non-blocking finding
+(`reports/2026-12-01-persian-admin-translations.md` §6). All other 3.5 scope items
+(assets, integration, security, regression, performance, compatibility, browser-level
+responsive checks) remain to be done.
 
 **Scope**
 - **i18n**: all admin UI strings use English source + Persian translation; add the GPA

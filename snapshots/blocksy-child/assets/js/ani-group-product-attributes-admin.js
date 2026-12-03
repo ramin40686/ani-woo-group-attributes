@@ -37,6 +37,8 @@
 	var addButton = document.querySelector( '.ani-gpa-picker__add' );
 	var emptyState = document.querySelector( '.ani-gpa-empty' );
 	var dragged = null;
+	var gpa = window.aniGpa || {};
+	var i18n = gpa.i18n || {};
 
 	/**
 	 * Toggle the empty-state message based on the number of list items.
@@ -82,7 +84,7 @@
 		var remove = document.createElement( 'button' );
 		remove.type = 'button';
 		remove.className = 'ani-gpa-attribute__remove';
-		remove.setAttribute( 'aria-label', 'Remove' );
+		remove.setAttribute( 'aria-label', i18n.remove || 'Remove' );
 		var removeIcon = document.createElement( 'span' );
 		removeIcon.className = 'dashicons dashicons-no-alt';
 		remove.appendChild( removeIcon );

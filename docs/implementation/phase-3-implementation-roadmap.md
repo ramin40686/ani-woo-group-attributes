@@ -69,9 +69,9 @@ point. It is the single planning artifact that Phase 3.1+ will execute against.
 | Phase 3.0 | Implementation roadmap (this document) | **COMPLETE (2026-11-27)** |
 | Phase 3.1 | Module foundation (CPT, admin menu, config) | **COMPLETE — OWNER APPROVED** (final commit `b8c70fd`) |
 | Phase 3.2 | Group editor (admin CRUD + reference validation) | **COMPLETE — OWNER APPROVED (2026-11-29)** — final HEAD `1bd190d` |
-| Phase 3.3 | Product Data → Attributes integration (Load) | NOT STARTED — [OWNER-APPROVAL] (pending) |
-| Phase 3.4 | Frontend uniform table styles (CSS-only) | NOT STARTED — [OWNER-APPROVAL] |
-| Phase 3.5 | i18n, asset finalization, module integration & regression | NOT STARTED — [OWNER-APPROVAL] |
+| Phase 3.3 | Product Data → Attributes integration (Load) | **COMPLETE — OWNER ACCEPTED (2026-11-30)** — branch `feat/phase-3-3-product-load` |
+| Phase 3.4 | Frontend uniform table styles (CSS-only) | **COMPLETE — OWNER ACCEPTED (2026-12-01)** — branch `fix/phase-3-4-boxed-row-cards`, final commit `5e4f973` |
+| Phase 3.5 | i18n, asset finalization, module integration & regression | **COMPLETE (2026-12-03)** — sections A–F; finding §7.4 accepted as-is by owner (tracked as OI-7); branch `phase-3-5-module-finalization`; **not yet merged into `main`** (awaiting owner review + explicit merge authorization) |
 | Phase 4 | Integration and testing in the real Anishop environment | NOT STARTED (unchanged) |
 | Phase 5 | Optimization and finalization | NOT STARTED (unchanged) |
 
@@ -720,6 +720,26 @@ owner still approves the 3.4 **result** (all three styles verified end-to-end) b
 
 ### 5.5 Phase 3.5 — i18n, asset finalization, module integration & regression
 
+**Status:** **COMPLETE (2026-12-03)** — sections **A–F complete** (A: i18n and
+translations; B: asset finalization; C: product E2E verification; D: security and code
+review; E: regression and compatibility; F: RTL and responsive browser testing). Branch
+`phase-3-5-module-finalization` (base `6466ae5` = `origin/main` at phase start); work
+commits `0e23468` (i18n + snapshot), `325ea61` (report sections A–D), `9c8a259` (report
+sections E–F). Final report: `reports/2026-12-02-phase-3-5-module-finalization.md`
+(closure section §12).
+
+**Finding §7.4 disposition (owner decision, 2026-12-03):** the group editor 14px
+horizontal overflow at 375×812 (WordPress admin `#wpwrap` layout shift; GPA content within
+bounds; root cause not conclusively identified; no fix applied) was **accepted as-is** by
+the owner as a known low-severity limitation for Phase 3.5 closure and is **tracked as
+open item OI-7** (§9.2) for possible future investigation. It is **not** marked fixed or
+resolved.
+
+**Merge status:** **not merged into `main`** — the owner has not yet approved the merge;
+Phase 3.5 awaits owner review and explicit merge authorization. Phase 4 (real-device and
+integration testing in the real Anishop environment) remains **NOT STARTED** and is a
+separate, separately-authorized phase.
+
 **Objective:** finalize internationalization (English source + Persian), finalize asset
 loading, and confirm the complete module integrates cleanly with the child theme and the
 live environment with no regression.
@@ -938,6 +958,12 @@ approval gates are:
 > **owner-approved on 2026-11-30** (roadmap §5.4), satisfying this pre-CSS requirement; the
 > remaining G4 step is the owner's approval of the 3.4 result. All other gates follow the
 > standard scope-then-result pattern.
+>
+> **G5 status (2026-12-03):** Phase 3.5 work is complete (sections A–F; final report
+> `reports/2026-12-02-phase-3-5-module-finalization.md`). Finding §7.4 was accepted as-is
+> by the owner and tracked as OI-7. G5 result approval — and the merge of
+> `phase-3-5-module-finalization` into `main` — is **pending owner review and explicit
+> authorization**. Phase 4 has not started.
 
 
 ---
@@ -965,6 +991,7 @@ approval gates are:
 | OI-4 | **Group categories** | Not in scope for the initial version (D40). A future, separately-approved feature. |
 | OI-5 | **Admin UI location / control method for the `table_style` setting** | **RESOLVED by D44 (2026-11-27), re-resolved by D46 (2026-11-28).** The setting is on the GPA admin page (Dashboard → Products → **گروه ویژگی‌های آنی**) in the **تنظیمات نمایش** section as a **select** control (`default` / `minimal` / `boxed`), stored in the existing Theme Mod `anishop_gpa_settings` → `table_style` via a dedicated `admin_post_ani_gpa_save_settings` handler (nonce + `edit_theme_options`). The Anishop Customizer section is preserved as a navigation guide; the Theme Mod architecture, single sanitizer, and CSS-only frontend are preserved; `default` enqueues no GPA frontend CSS. |
 | OI-6 | **Product-ID source for the Load REST endpoint's `permission_callback`** | **RESOLVED by D45 (2026-11-27).** The route `anishop/v1/gpa/groups/{id}/attributes` carries the group ID in `{id}`; the product ID is a **required `product_id` query parameter** (e.g. `?product_id=456`), validated (positive integer, exists, is a WooCommerce product) **before** the `current_user_can( 'edit_product', $product_id )` check. The `X-WP-Nonce` requirement is preserved; the permission check is **not** weakened. |
+| OI-7 | **GPA group editor 14px horizontal overflow at 375×812 (WordPress admin layout shift)** | **OPEN — accepted as-is by owner (2026-12-03) for Phase 3.5 closure.** Issue: 14px horizontal overflow on the GPA group editor at 375×812 (no overflow at 390×844). Scope: WordPress admin layout (`#wpwrap` global shift) — GPA content itself is within viewport bounds; no content or controls clipped. Current assessment: low severity (admin screen; WordPress admin is desktop-first). Root cause: **not conclusively identified** (GPA admin CSS/JS are fully scoped and cannot cause the shift; hiding the GPA meta box removes the overflow). Status: **Open — accepted as-is for now; not fixed, not resolved.** Future action: investigate separately if needed; no commitment to a fix. Full technical detail: `reports/2026-12-02-phase-3-5-module-finalization.md` §7.4. |
 
 ### 9.3 Explicitly NOT open (resolved)
 

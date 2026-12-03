@@ -539,7 +539,7 @@ fixture or group changes — supported by §6 E4).
 | Branch | `phase-3-5-module-finalization` |
 | Base | `6466ae5d30004ee665f75f127bd0681b4c470a68` (= `origin/main` at phase start; unchanged at closure) |
 | Work commits | `0e23468` (i18n + snapshot) · `325ea61` (report A–D) · `9c8a259` (report E–F) |
-| Closure commit | this documentation commit (SHA recorded in the follow-up documentation commit, per the repo convention used in Phase 3.3) |
+| Closure commit | `4be016628fdc59707abc0077bd3d32afc165f12c` — `docs(phase-3-5): finalize phase documentation and closure` (pushed to `origin/phase-3-5-module-finalization`, verified 2026-12-03) |
 | Merge into `main` | **NOT performed** — no merge commit exists on this branch; `origin/main` remains `6466ae5` |
 
 ### 12.7 Remaining Phase 4 requirements (outstanding, unchanged)

@@ -532,6 +532,21 @@ function ani_gpa_enqueue_admin_assets( $hook ) {
 	// JS only on the edit screen (picker + drag-and-drop).
 	if ( $is_gpa_edit ) {
 		wp_enqueue_script( 'ani-group-product-attributes-admin' );
+
+		// Localize the group-editor i18n strings (text domain `anishop`).
+		// The product-load screen localizes its own `aniGpa` object in
+		// product.php; the two screens are mutually exclusive, so there is no
+		// conflict. The `remove` label matches the server-rendered button in
+		// admin.php ( `__( 'Remove', 'anishop' )` ).
+		wp_localize_script(
+			'ani-group-product-attributes-admin',
+			'aniGpa',
+			array(
+				'i18n' => array(
+					'remove' => __( 'Remove', 'anishop' ),
+				),
+			)
+		);
 	}
 }
 add_action( 'admin_enqueue_scripts', 'ani_gpa_enqueue_admin_assets' );

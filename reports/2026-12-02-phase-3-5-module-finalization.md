@@ -1,6 +1,6 @@
 # Phase 3.5 — Module Finalization and Regression
 
-**Status:** IN PROGRESS — Sections **A, B, C, D complete**. Sections **E** (regression/compatibility) and **F** (mobile viewport) plus the final documentation updates (roadmap / memory-bank) remain.
+**Status:** IN PROGRESS — Sections **A, B, C, D, E, F complete**. The final documentation updates (roadmap / memory-bank) remain (next task, after owner review of this checkpoint).
 **Report created:** 2026-12-03 (covers work performed 2026-12-02 → 2026-12-03)
 **Branch:** `phase-3-5-module-finalization`
 **Base SHA:** `6466ae5d30004ee665f75f127bd0681b4c470a68` (= `origin/main` at phase start)
@@ -28,6 +28,12 @@
    the frontend style checks (default/minimal/boxed). Stopped mid-screenshot-review.
 3. **Session 3 (2026-12-03, this task):** Git recovery (state verified intact), **Section B**
    (asset finalization), **Section D** (security and code review), this report.
+4. **Session 4 (2026-12-03, this task):** Git recovery (checkpoint `325ea61` verified against
+   origin), **Section E** (regression & compatibility — all 14 existing modules runtime-verified
+   via CDP, 0 console errors on every screen; D43 menu placement confirmed), **Section F**
+   (mobile viewport 390×844 + 375×812 across the 4 GPA interfaces and all 3 frontend styles),
+   this report update. One minor finding recorded (group-editor 14px horizontal overflow at
+   375px — see §7.4).
 
 ---
 
@@ -188,20 +194,200 @@ Endpoint: `GET /wp-json/anishop/v1/gpa/groups/17654/attributes` (logged-in admin
 
 ---
 
-## 6. Section E — Regression and compatibility (NOT STARTED — out of scope for this task)
+## 6. Section E — Regression and compatibility (COMPLETE — session 4)
 
-Pending: 14 existing child-theme modules functional check, no-Blocksy-Pro-dependency check,
-no-Blocksy-core-changes check, `persian-woocommerce` compatibility, WooCommerce 11.3.1 /
-Blocksy Free compatibility, primary-screen exercise of existing modules.
+### E1. Module inventory (authoritative — `technical-conventions.md` §2, verified against live `functions.php`)
 
-## 7. Section F — RTL and responsive browser checks (PARTIAL)
+The 14 existing child-theme module entries (13 documented 2026-10-23 + `anishop-search-box`
+added 2026-11-16), plus the GPA bootstrap (15th `require_once`, this project). The
+`panel-builder/header/anishop-header-search/` element is registered by the search-box
+bootstrap (not loaded from `functions.php`).
 
-| Check | Status |
-|-------|--------|
-| Persian admin UI (RTL) | PASS — session 2 screenshots (GPA admin page, group editor, product edit) |
-| Desktop viewport (admin + frontend, all 3 styles) | PASS — session 2 screenshots in `temp/phase-3-5/shots/` |
-| Mobile viewport (browser) | NOT STARTED — out of scope for this task |
-| Real-device (iPhone 12 Pro / Local Live Link) | Phase 4 — explicitly excluded from Phase 3.5 |
+| # | Module entry | Purpose |
+|---|--------------|---------|
+| 1 | `inc/anishop-hero/bootstrap.php` | CPT `anishop_hero_slide` + hero-slider block (homepage hero) |
+| 2 | `inc/anishop-home-products/bootstrap.php` | Front-page product carousel |
+| 3 | `inc/anishop-mobile-nav/config.php` | Mobile bottom nav — config (Theme Mod `anishop_mobile_nav`) |
+| 4 | `inc/anishop-mobile-nav/bootstrap.php` | Mobile bottom nav — runtime |
+| 5 | `inc/anishop-mobile-nav/admin.php` | Mobile bottom nav — admin UI (owns the Appearance → Anishop page) |
+| 6 | `inc/anishop-inline-variations/config.php` | Inline variations — config |
+| 7 | `inc/anishop-inline-variations/admin.php` | Inline variations — admin (Layer A/B + term HEX) |
+| 8 | `inc/anishop-inline-variations/render.php` | Inline variations — frontend renderer |
+| 9 | `inc/anishop-inline-variations/key-features.php` | Per-product Key Features (metabox + global toggle + custom layer) |
+| 10 | `inc/anishop-buy-box/config.php` | Buy Box — config (Theme Mod `anishop_buy_box`) |
+| 11 | `inc/anishop-buy-box/admin.php` | Buy Box — admin |
+| 12 | `inc/anishop-buy-box/render.php` | Buy Box — render (desktop 3-column + mobile sticky bar) |
+| 13 | `inc/anishop-buy-box/product-rows.php` | Buy Box — per-product rows (product-edit Advanced tab) |
+| 14 | `inc/anishop-search-box/bootstrap.php` | Live Search Box — runtime (admin: `admin.php`, config: `config.php`) |
+| + | `inc/panel-builder/header/anishop-header-search/` | Header search panel (registered by the search-box bootstrap) |
+
+### E2-static — no unintended changes to other modules
+
+| # | Check | Result | Evidence |
+|---|-------|--------|----------|
+| E2s-1 | Live child theme byte-identical to repo snapshot | PASS | `diff -rq` live vs `snapshots/blocksy-child/` → exit 0 (no differences) |
+| E2s-2 | The 14 module files unmodified during Phase 3.5 | PASS | all 14 module file mtimes are 2026-09-16 → 2026-11-21 (all predate Phase 3.5 start 2026-12-02); only `ani-group-product-attributes/` files carry Dec mtimes |
+| E2s-3 | `functions.php` change is only the GPA `require_once` | PASS | live `functions.php` = 14 existing entries + 1 GPA entry; snapshot-identical otherwise |
+| E2s-4 | GPA admin CSS fully scoped (no global selectors) | PASS | `ani-group-product-attributes-admin.css` — every selector is `.ani-gpa-*`; no `body`/`html`/`#wpwrap`/`*`/admin-bar rules |
+| E2s-5 | GPA admin JS fully scoped (no global DOM/style mutation) | PASS | `ani-group-product-attributes-admin.js` — operates only on `.ani-gpa-attributes` and `.ani-gpa-product-load`; DOM via `createElement`+`textContent`; no `#wpwrap`/`body`/global style writes |
+| E2s-6 | No shared-hook/filter collisions | PASS | GPA hooks only its own actions/filters (`admin_menu` p20, `add_meta_boxes`, `admin_enqueue_scripts`, `woocommerce_product_options_attributes`, REST `anishop/v1/gpa`); no override of existing module hooks |
+
+### E2-runtime — per-module primary-screen exercise (CDP, logged-in admin, desktop 1440px)
+
+Console errors captured per screen via a document-level collector injected before page
+scripts (`Page.addScriptToEvaluateOnNewDocument`). **Every screen reported 0 console errors.**
+
+| # | Module | Primary screen exercised | Result | Runtime evidence |
+|---|--------|--------------------------|--------|------------------|
+| 1 | anishop-hero | Front page | PASS | `.anishop-hero-slider` present, 6 slides, 0 console errors |
+| 2 | anishop-home-products | Front page | PASS | 42 product-loop items rendered, 0 console errors |
+| 3 | anishop-mobile-nav (config) | config layer | PASS | no standalone UI; verified via admin page + frontend nav (items 4–5) |
+| 4 | anishop-mobile-nav (bootstrap) | Frontend bottom nav (mobile 390px) | PASS | `.anishop-mobile-nav` present, 6 links, 0 console errors |
+| 5 | anishop-mobile-nav (admin) | Appearance → Anishop page (owns page) | PASS | page H1 «نوار پیمایش پایین موبایل», `.anishop-mnav-admin` rendered, 0 console errors |
+| 6 | anishop-inline-variations (config) | config layer | PASS | no standalone UI; verified via admin tab + frontend config (items 7–8) |
+| 7 | anishop-inline-variations (admin) | Anishop page → IV tab | PASS | `.anishop-iv-admin__layout` + `anishop_inline_variations[enabled]` + `#anishop_iv_default_renderer` rendered |
+| 8 | anishop-inline-variations (render) | Frontend product 17602 (variable) | PASS | `window.anishopInlineVariations` config present, IV CSS + JS enqueued, 0 console errors |
+| 9 | anishop-inline-variations (key-features) | Anishop page → KF tab + product-edit metabox | PASS | KF tab fieldset + `anishop_key_features[enabled]` + legend «ویژگی‌های کلیدی»; product-edit `.anishop-kf-admin` present |
+| 10 | anishop-buy-box (config) | config layer | PASS | no standalone UI; verified via admin tab + frontend (items 11–13) |
+| 11 | anishop-buy-box (admin) | Anishop page → Buy Box tab | PASS | `.anishop-buy-box-admin` rendered |
+| 12 | anishop-buy-box (render) | Frontend product pages (17601 + 17602) | PASS | `.anishop-buy-box` present on both; `.anishop-buy-box-mobile-bar` present, 0 console errors |
+| 13 | anishop-buy-box (product-rows) | Product edit (17602) | PASS | `.anishop-bb-rows-admin` present |
+| 14 | anishop-search-box (bootstrap) | Frontend header search + Anishop page → SB tab | PASS | header search form + input + `data-live-results` present, SB CSS + JS enqueued; admin `.anishop-search-box-admin` rendered |
+| + | panel-builder (header search) | Frontend header | PASS | `.anishop-header-search` element present in header |
+
+**Admin menu placement (D43):** Products submenu order =
+`همه محصولات → افزودن محصول جدید → برندها → دسته‌بندی‌ها → برچسب‌ها → ویژگی‌ها (Attributes) →
+گروه ویژگی‌های آنی (GPA) → نقد و بررسی‌ها`. GPA index 7, Attributes index 6 →
+**immediately after Attributes: PASS**.
+
+**GPA screens re-verified (no regression from this phase's i18n change):** GPA admin page
+(2 group rows, `table_style` select `default/minimal/boxed`), group editor 17654 (3 attribute
+items, picker, `aniGpa.i18n.remove = «حذف»`), product edit 17602 (GPA load section + toggle +
+3-group select) — all load with 0 console errors.
+
+
+### E3. Environment and compatibility (LIVE-VERIFIED session 4)
+
+| Item | Expected | Actual (WP-CLI) | Result |
+|------|----------|-----------------|--------|
+| WordPress | 7.1.5 | 7.1.5 | PASS |
+| WooCommerce | 11.3.1 | 11.3.1 | PASS |
+| Blocksy (parent, Free) | 2.1.62 | 2.1.62 | PASS |
+| blocksy-companion | 2.1.62 | 2.1.62 (active) | PASS |
+| persian-woocommerce | 10.0.7 | 10.0.7 (active) | PASS |
+| blocksy-child | 1.1.1 (active) | 1.1.1 (active) | PASS |
+
+| # | Compatibility check | Result | Evidence |
+|---|--------------------|--------|----------|
+| E3-1 | No Blocksy Pro dependency introduced | PASS | theme list shows only `blocksy` (parent) + `blocksy-child` + inactive `twentytwenty*`; no `blocksy-pro` theme or plugin; no Pro API calls in GPA source |
+| E3-2 | No new plugin / framework / external library required | PASS | plugins dir = the 9 pre-existing plugins (better-search-replace, blocksy-companion, faraz-sms, novamira, persian-woocommerce, stackable-ultimate-gutenberg-blocks, woocommerce, wordpress-importer, wp-phpmyadmin-extension); GPA admin JS declares only `jquery` (already present via WooCommerce) |
+| E3-3 | No Blocksy core / parent-theme changes | PASS | `find themes/blocksy -newermt 2026-11-24` → no files (parent untouched since the 2026-11-23 update to 2.1.62) |
+| E3-4 | `persian-woocommerce` coexists with GPA (R6) | PASS | product pages 17601/17602 render Persian titles + Persian attribute labels in the native Additional Information table with 0 console errors; all 3 GPA styles apply over the Persian table without conflict |
+| E3-5 | Existing child-theme modules independently functional | PASS | all 14 modules PASS in E2-runtime (above) |
+
+### E4. Data safety
+
+Read-only regression pass. No product, group, attribute, or term was created, modified, or
+deleted. The only state change in the whole task was the `table_style` Theme Mod (a display
+setting, not product data), toggled for the Section F style checks and **restored to its
+original value `boxed`** (verified: `{"table_style":"boxed","version":1}`). Fixture
+`post_modified` timestamps (17601: 2026-12-03 16:00, 17602: 2026-12-03 16:16 — both from
+session 2) and group timestamps (17654: 2026-11-29, 17661: 2026-11-30) are unchanged by this
+task. Source products 13143 / 17028 were not touched.
+
+
+## 7. Section F — RTL and responsive browser checks (COMPLETE — session 4)
+
+### F0. Desktop evidence reused from the previous session (not repeated)
+
+| Check | Status | Evidence |
+|-------|--------|----------|
+| Persian admin UI (RTL) | PASS (reused) | session 2 screenshots (GPA admin page, group editor, product edit) in `temp/phase-3-5/` |
+| Desktop viewport (admin + frontend, all 3 styles) | PASS (reused) | session 2 screenshots `shots/17601-{default,minimal,boxed}.png`, `shots/17602-boxed.png` + `front-*-desktop.png` |
+
+### F1. Mobile viewport testing (browser, CDP — 390×844 and 375×812, deviceScaleFactor 2, mobile)
+
+All four GPA interfaces exercised at both viewports. Horizontal overflow measured as
+`documentElement.scrollWidth > clientWidth + 1`. Console errors captured per screen.
+**All screens: `dir=rtl`, 0 console errors.**
+
+| Interface | 390×844 | 375×812 | Notes |
+|-----------|---------|---------|-------|
+| 1. GPA admin group listing | PASS — no overflow, list + 2 rows + `table_style` select usable (w=334) | PASS — no overflow, select usable (w=319) | controls not clipped |
+| 2. Group editor (17654) | PASS — no overflow, 3 attribute items + picker + add button visible | **FINDING** — 14px horizontal overflow (see §7.4); all controls still visible/usable, GPA content within bounds | drag-and-drop list intact |
+| 3. Product editor + GPA load (17601) | PASS — no overflow, GPA section + toggle + 3-group select present | PASS — no overflow, same | Load button hidden until toggle checked (D37 UI-only toggle — expected) |
+| 4. Frontend product page + Additional Information (17601) | PASS — no overflow, attr table readable (11 rows, table w=343 < 390) | PASS — no overflow, attr table readable (11 rows, table w=330 < 375) | all 3 styles, see F2 |
+
+RTL alignment and text direction confirmed correct on every screen (`dir=rtl`, Persian labels
+render right-aligned). No clipped or unusable controls on any interface.
+
+### F2. Frontend style coverage (mobile) — Default / Minimal / Boxed
+
+Product 17601, Additional Information tab, at both viewports. The `table_style` Theme Mod was
+toggled per style and **restored to `boxed`** at the end.
+
+| Style | 390×844 | 375×812 | GPA CSS enqueued | Attr rows |
+|-------|---------|---------|------------------|-----------|
+| `default` | PASS — no overflow | PASS — no overflow | none (native appearance, as designed) | 11 |
+| `minimal` | PASS — no overflow | PASS — no overflow | `ani-group-product-attributes-styles.css` | 11 |
+| `boxed` | PASS — no overflow | PASS — no overflow | `ani-group-product-attributes-styles.css` | 11 |
+
+The native WooCommerce Additional Information table remains usable and readable in all three
+styles at both mobile viewports. No new frontend markup or custom renderer introduced; the
+approved visual specifications were not modified.
+
+### F3. Screenshots and evidence (new, session 4 — `temp/phase-3-5/shots/`)
+
+Section E (9): `e-front-desktop.png` · `e-front-mobile-390.png` · `e-product-17602-desktop.png`
+· `e-product-17601-desktop.png` · `e-anishop-admin.png` · `e-products-menu.png` ·
+`e-gpa-admin.png` · `e-product-edit-17602.png` · `e-group-edit-17654.png`
+
+Section F (12): `f-gpa-admin-list-{390x844,375x812}.png` · `f-group-editor-{390x844,375x812}.png`
+· `f-product-editor-gpa-{390x844,375x812}.png` ·
+`f-frontend-17601-{default,minimal,boxed}-{390x844,375x812}.png`
+
+Filenames identify interface + viewport + style. Previous screenshots (sessions 1–2) are kept
+intact. No passwords, cookies, nonces, or session tokens appear in any screenshot or log
+(credentials are read from environment variables at runtime and never written to disk).
+
+### F4. Real-device boundary
+
+This task is **browser viewport testing only** (headless Chrome via CDP). No physical
+iPhone 12 Pro / Local Live Link testing was performed or claimed. Real-device verification
+remains a separate owner-controlled **Phase 4** activity.
+
+### 7.4 Finding — group-editor 14px horizontal overflow at 375px (minor, admin-only)
+
+**Observation:** the GPA group editor (`post.php?post=17654&action=edit`, and the empty
+`post-new.php?post_type=ani_gpa_group` screen) shows a **14px horizontal overflow** at the
+375×812 viewport (`scrollWidth` 389 vs `clientWidth` 375). At 390×844 there is no overflow.
+
+**Root-cause investigation (CDP, read-only):**
+- The overflow is a global **14px right-shift of `#wpwrap`** (and the whole admin layout:
+  `#wpadminbar`, `#wpcontent`, `#post-body-content`), not a wide GPA element.
+- **GPA content is within bounds** (`.ani-gpa-attributes` right edge = 366 < 375).
+- **GPA admin CSS is fully scoped** (every selector `.ani-gpa-*`; no `body`/`#wpwrap`/`*` rules)
+  and **GPA admin JS is fully scoped** (no `#wpwrap`/`body`/global style mutation) — neither can
+  cause the `#wpwrap` shift.
+- **Trigger confirmed:** hiding the GPA postbox via JS removes the overflow entirely
+  (`scrollWidth` 389 → 375, `#wpwrap` left 14 → 0). Non-GPA screens (hero-slide CPT edit,
+  page 33) show no overflow. So the GPA meta box's presence triggers a WordPress admin layout
+  shift on this CPT edit screen.
+- The exact WordPress-core mechanism for the `#wpwrap` shift was not fully determined (it is not
+  reproducible on other CPT/page edit screens and is not caused by GPA's scoped CSS/JS).
+
+**Classification:** GPA-attributable (triggered by the GPA meta box) but the root cause is a
+WordPress admin layout behavior, **not a GPA CSS/JS defect**. Severity: **low** — it is an
+admin screen (WordPress admin is desktop-first), the overflow is 14px, and no GPA control is
+clipped or unusable (all items, the picker, and the add button remain visible and functional).
+
+**Action taken:** **none** (no code change). A safe, narrowly-scoped fix was not identified:
+the `#wpwrap` shift cannot be corrected by scoped `.ani-gpa-*` CSS without introducing unscoped
+global rules (which the house style and the "no unrelated changes" rule prohibit), and changing
+the standard `add_meta_box` registration is out of scope for a finalization phase. Recorded here
+for owner review; if the owner wants it addressed, it should be a separately-scoped task with a
+verified root cause.
+
 
 ---
 
@@ -215,6 +401,17 @@ Blocksy Free compatibility, primary-screen exercise of existing modules.
 
 **No source files were modified** — Sections B and D were verification-only and found no
 defects requiring code changes.
+
+### This task (session 4 — Sections E + F)
+
+| File | Change |
+|------|--------|
+| `reports/2026-12-02-phase-3-5-module-finalization.md` | updated — Sections E + F results, §7.4 finding, session-4 history |
+
+**No source files were modified** — Sections E and F were verification-only. The one finding
+(§7.4, group-editor 14px overflow at 375px) was investigated and recorded but **not fixed**
+(no safe narrowly-scoped correction identified; see §7.4). Test scripts + screenshots live in
+`temp/phase-3-5/` (gitignored).
 
 ### Phase 3.5 so far (commit `0e23468`, live theme + snapshot)
 
@@ -242,13 +439,17 @@ Theme Mod was left at its original value (`boxed`).
 
 ## 10. Remaining Phase 3.5 work
 
-1. **Section E** — regression and compatibility (see §6).
-2. **Section F** — mobile-viewport browser checks (see §7).
-3. **Final documentation** — update `docs/implementation/phase-3-implementation-roadmap.md`
-   §5.5 status and `.clinerules/memory-bank.md` once E/F are complete; refresh the fixture
-   registry only if test data changed (no change so far).
-4. **Final snapshot refresh** — currently in sync (verified 2026-12-03); re-verify at phase close.
-5. **Owner review** of the complete phase, then explicit merge approval (no merge into `main`
+Sections **A, B, C, D, E, F are complete.** Remaining (next task, after owner review of this
+checkpoint):
+
+1. **Final documentation** — update `docs/implementation/phase-3-implementation-roadmap.md`
+   §5.5 status and `.clinerules/memory-bank.md` to mark Phase 3.5 complete; refresh the fixture
+   registry only if test data changed (no change — fixtures/groups unmodified this task).
+2. **Final snapshot refresh** — currently in sync (re-verified 2026-12-03, `diff -rq` exit 0);
+   re-verify at phase close.
+3. **Owner decision on §7.4** — the group-editor 14px horizontal overflow at 375px (minor,
+   admin-only). Owner to decide whether it needs a separately-scoped fix or is accepted as-is.
+4. **Owner review** of the complete phase, then explicit merge approval (no merge into `main`
    has been performed).
 
 ## 11. Phase 4 requirements still outstanding (unchanged)

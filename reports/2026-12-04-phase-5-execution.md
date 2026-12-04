@@ -1,13 +1,14 @@
-# Phase 5 — Execution Report (Task 1: Final Code Audit)
+# Phase 5 — Execution Report (Task 1: Final Code Audit · Task 2: Security and Compatibility Verification)
 
-**Status:** Task 1 **COMPLETE** — Tasks 2, 3, 4 **NOT STARTED** (awaiting owner review of Task 1)
-**Report created:** 2026-12-04
+**Status:** Task 1 **COMPLETE** (owner-accepted) · Task 2 **COMPLETE** — Tasks 3, 4 **NOT STARTED**
+**Report created:** 2026-12-04 (Task 1) · **Task 2 completed:** 2026-12-04
 **Branch:** `phase-5-execution` (created from `main` at `451dd33`)
 **Base SHA:** `451dd33fd1a8488a860a519d50714f0b56ff83e8` (= `origin/main` at phase start, verified via `git fetch`)
 
-> **Scope note:** This report covers **Task 1 (Final Code Audit) only**, per the owner's
-> instruction to stop after Task 1 and wait for review. The roadmap sections (Phase 5
-> replacement + Definition of Done update) were completed before the audit, as instructed.
+> **Scope note:** Sections 1–6 cover **Task 1 (Final Code Audit)**; the **Task 2 —
+> Security and Compatibility Verification** section covers Task 2. The roadmap sections
+> (Phase 5 replacement + Definition of Done update) were completed before the audit, as
+> instructed. Task 1 was owner-accepted before Task 2 began.
 
 ---
 
@@ -120,9 +121,120 @@
 
 **Not re-tested (and why):** no browser/CDP re-testing of the Load flow — the only functional change is the REST arg schema, and C3/C4 verify the exact dispatch path (validation → permission callback → callback) internally. A browser re-run would repeat Phase 4 T2 without a concrete justification (scope restriction).
 
+## Task 2 — Security and Compatibility Verification (COMPLETE)
+
+**Completed:** 2026-12-04
+**Baseline:** Phase 3.5 Section D security audit (2026-12-03) + Phase 4 findings (2026-12-04) + Phase 5 Task 1 report (2026-12-04).
+
+### T2.1 Review scope
+
+Per the owner's Task 2 instruction, this review covers **only the security-sensitive
+changes introduced after the previous security audit** (Phase 3.5 Section D, 2026-12-03),
+plus compatibility **only where those changes justify it**. It does **not** repeat the
+full Phase 3.5 security matrix (D1–D21 + 9 REST runtime tests) or the full Phase 3.5
+compatibility matrix (Section E) — those remain valid for the unchanged code.
+
+**Complete set of code changes since the Phase 3.5 audit** (verified via
+`git diff --stat 506f3f9 e896209 -- snapshots/blocksy-child/`, where `506f3f9` is the
+Phase 3.5 merge into `main`):
+
+| # | File | Change | Commit | Type |
+|---|------|--------|--------|------|
+| 1 | `assets/js/ani-group-product-attributes-admin.js` | Drag-and-drop event delegation (D-4.1 fix) | `39a2e92` (Phase 4) | Functional JS |
+| 2 | `inc/ani-group-product-attributes/product.php` | `'type' => 'integer'` on the Load REST `id` arg (F-1) | `1e81bd7` (Phase 5 T1) | REST schema |
+| 3 | `inc/ani-group-product-attributes/bootstrap.php` | 5 comment-only corrections (F-2) | `1e81bd7` (Phase 5 T1) | Comments |
+| 4 | `inc/ani-group-product-attributes/config.php` | 1 comment-only correction (F-2) | `1e81bd7` (Phase 5 T1) | Comments |
+
+`admin.php` and `styles.php` are **unchanged** since the Phase 3.5 audit (empty diff) —
+they were fully covered by Phase 3.5 Section D and are not re-reviewed here.
+
+### T2.2 Files and code paths inspected
+
+| File | Code path inspected | Method |
+|------|--------------------|--------|
+| `assets/js/ani-group-product-attributes-admin.js` | `initGroupEditor()` drag-and-drop block (lines 147–213): delegated `dragstart`/`dragend` handlers, `getDragAfterElement()`, `dragover` reorder; `createItem()` (61–99); IIFE scoping of `dragged` (line 39) | Full source read + dangerous-pattern grep |
+| `inc/ani-group-product-attributes/product.php` | `ani_gpa_register_rest_routes()` (174–198): `id` arg schema; `ani_gpa_rest_group_attributes_permission()` (213–259): full D45 validation chain | Full source read of the changed + adjacent security-critical paths |
+| `inc/ani-group-product-attributes/bootstrap.php` | F-2 comment blocks (file header + 4 docblocks) | Diff review (comment-only) |
+| `inc/ani-group-product-attributes/config.php` | F-2 file-header comment | Diff review (comment-only) |
+
+### T2.3 Security checks and evidence
+
+| # | Check | Evidence | Result |
+|---|-------|----------|--------|
+| S1 | D-4.1 JS fix introduces no XSS / injection surface | Dangerous-pattern grep on the changed JS (`innerHTML`, `outerHTML`, `document.write`, `eval(`, `new Function`, `insertAdjacentHTML`, `srcdoc`, `location.href/replace`, `window.open`) → **NONE FOUND**. The delegated handlers use only `e.target`, `classList.contains`, `parentNode`, `classList.add/remove`, `e.dataTransfer.effectAllowed` — safe DOM APIs. `createItem()` still builds DOM via `createElement` + `textContent` + `setAttribute` (no HTML injection); `value`/`label` come from server-rendered picker options (escaped in PHP), not runtime user input. | PASS |
+| S2 | D-4.1 delegation matches the already-audited pattern | The new `dragstart`/`dragend` delegation (lines 150–184) is structurally identical to the existing remove-button click delegation (lines 127–145), which was security-audited in Phase 3.5 (D18, E2s-5). | PASS |
+| S3 | D-4.1 introduces no global leak | `dragged` is declared at line 39 inside `initGroupEditor()`, which is inside the IIFE (`( function () { … } )();`, line 15 / EOF). Function-scoped, not global. The variable pre-dates the fix (used by the old per-item listeners); the fix only changes how it is set. | PASS |
+| S4 | D-4.1 does not alter REST / nonce / serialization | The fix touches only the group-editor drag-and-drop block. The product-Load REST call, the `X-WP-Nonce` header, and the `ani_gpa_group_attributes[]` hidden-input serialization are unchanged. | PASS |
+| S5 | F-1 REST `id` arg change does not weaken any control | The change **adds** `'type' => 'integer'` to the `id` arg (product.php:188), enabling `rest_validate_request_arg` type checking — a **strengthening**. The route regex `(?P<id>\d+)` (line 177) already constrains `id` to digits (defense in depth). | PASS |
+| S6 | F-1 leaves the permission callback intact | `ani_gpa_rest_group_attributes_permission()` (product.php:213–259) is **unchanged** from the Phase 3.5-audited version: D45 order (1) required → (2) strict positive integer → (3) `get_post()` exists → (4) `wc_get_product()` valid `WC_Product` → (5) `current_user_can( 'edit_product', $product_id )`), with the product validated **before** the capability check. `product_id` strict-integer validation (220–239) unchanged. | PASS |
+| S7 | F-2 comment corrections have no security impact | Diff review: only `*` comment lines changed in `bootstrap.php` (file header + 4 docblocks) and `config.php` (file header). No executable code changed. | PASS |
+| S8 | PHP syntax of changed files | `php -l` on `bootstrap.php`, `config.php`, `product.php` → no syntax errors. | PASS |
+| S9 | JS syntax of changed file | `node --check assets/js/ani-group-product-attributes-admin.js` → OK. | PASS |
+| S10 | Reviewed code is the live code | `diff -rq` live `blocksy-child/` vs `snapshots/blocksy-child/` → byte-identical (exit 0). Working tree clean. | PASS |
+
+**Previously completed security checks (not repeated, per scope):** Phase 3.5 Section D
+D1–D21 (nonces, capabilities, sanitization, escaping, safe unserialization, no raw
+SQL/eval/innerHTML, superglobal handling) + 9 REST runtime tests (2026-12-03); Phase 5
+Task 1 C2–C4 (REST arg validation path before/after the F-1 fix + 4-case end-to-end
+internal dispatch, 0 `_doing_it_wrong` triggers, 2026-12-04). These cover the unchanged
+code paths and the F-1 fix's runtime behavior.
+
+### T2.4 Compatibility checks and evidence
+
+| # | Check | Evidence | Result |
+|---|-------|----------|--------|
+| C1 | D-4.1 JS fix — no new dependencies / browser APIs | Pure JS refactor; uses only long-supported DOM APIs (`addEventListener`, `classList`, `parentNode`, `getBoundingClientRect`, `insertBefore`, `appendChild`). No new libraries, no framework, no version-sensitive API. | PASS |
+| C2 | F-1 REST arg `type: integer` — supported by the live WP | `rest_validate_request_arg` + the `type` schema keyword are standard WP REST API (required since WP 5.5); the site runs WP 7.1.5. No new dependency. | PASS |
+| C3 | F-2 comments — no code / compatibility impact | Comment-only. | PASS |
+| C4 | Baseline environment unchanged | WP 7.1.5 · WooCommerce 11.3.1 · Blocksy Free 2.1.62 · persian-woocommerce 10.0.7 · PHP 8.3.36 — no version changes since the Phase 3.5/4 verification. | PASS |
+
+**No full Phase 3.5 compatibility matrix re-run** — no change since the last verification
+introduces a new dependency, API, or version-sensitive behavior, so a re-run is not
+justified (scope restriction). The D-4.1 fix was already owner-verified functionally in
+Phase 4 (Tests A/B/C PASS); the F-1 fix's runtime behavior was already verified in Task 1
+(C2–C4).
+
+### T2.5 Findings by severity
+
+| Severity | Count | Findings |
+|----------|-------|----------|
+| Critical | 0 | — |
+| High | 0 | — |
+| Medium | 0 | — |
+| Low | 0 | — |
+| Informational | 0 | — |
+
+**No actionable security or compatibility defects were found.** The two functional
+changes since the Phase 3.5 audit (D-4.1 JS drag-and-drop fix, F-1 REST `id` arg type)
+introduce no new security surface and no new compatibility concern; the F-1 change
+**strengthens** REST arg validation. The F-2 changes are comment-only.
+
+### T2.6 Fixes made
+
+**None.** No application code was changed during Task 2 (per the restriction: "Make code
+changes only for verified security or compatibility defects. If no actionable defects are
+found, do not change application code."). No verified defect required a fix.
+
+### T2.7 Remaining limitations / unverified scenarios
+
+- **Browser-level re-test of the D-4.1 drag-and-drop fix was not repeated** — it was
+  owner-verified in Phase 4 (Tests A/B/C PASS, 2026-12-04) and the security-relevant
+  property (no injection surface) is a static one, verified here by S1–S4. A browser
+  re-run would repeat Phase 4 T9 without a concrete justification.
+- **REST endpoint runtime re-test was not repeated** — the F-1 fix's runtime behavior
+  (validation → permission → callback, 0 `_doing_it_wrong`) was verified in Task 1 C2–C4
+  against the same code that is live (S10). Re-running would repeat Task 1 without a
+  concrete justification.
+- **Real-device (physical iPhone) behavior** — covered by Phase 4 T13 (owner-performed);
+  no change since then affects mobile rendering.
+- **OI-7** (14px group-editor horizontal overflow at 375px, admin-only) remains
+  OPEN / ACCEPTED AS-IS — not a security or compatibility defect; out of Task 2 scope.
+
 ## 7. Tasks 2–4 status
 
-**Tasks 2 (Security and Compatibility Verification), 3 (Documentation and Rollback Preparation), and 4 (Final Implementation Report) have NOT been started.** This report covers Task 1 only, per the owner's instruction to stop after Task 1 and wait for review.
+**Task 2 (Security and Compatibility Verification) is COMPLETE** (see the Task 2 section
+above). **Tasks 3 (Documentation and Rollback Preparation) and 4 (Final Implementation
+Report) have NOT been started** — they await the owner's review of Task 2.
 
 ## 8. Git state
 
@@ -140,17 +252,28 @@
 - Live theme: same 3 module files (source of the snapshot mirror)
 - `reports/2026-12-04-phase-5-execution.md` (this report, created)
 
-**Verified (this task):**
+**Verified (Task 1):**
 - F-1 root cause + fix (C2, C3, C4 — runtime, WP 7.1.5)
 - PHP syntax of all 5 module files (C1)
 - Snapshot byte-identical to the live theme (C5)
 - Change set limited to the intended files (C6)
 
-**Not verified (out of Task 1 scope / previously verified):**
+**Verified (Task 2):**
+- Complete set of code changes since the Phase 3.5 audit identified (4 files; `admin.php`/`styles.php` unchanged)
+- D-4.1 JS fix: no XSS/injection surface, no global leak, no REST/nonce/serialization change (S1–S4)
+- F-1 REST `id` arg: validation strengthened, permission callback + `product_id` validation intact (S5–S6)
+- F-2 comment corrections: no security impact (S7)
+- PHP + JS syntax of changed files (S8–S9); live theme byte-identical to snapshot (S10)
+- Compatibility: no new dependencies / APIs / version-sensitive behavior (C1–C4)
+
+**Not verified (out of scope / previously verified):**
 - Browser-level Load flow re-test (covered by Phase 4 T2; internal dispatch C4 covers the changed path)
-- Real-device behavior (covered by Phase 4 T13, owner-performed)
+- Browser-level re-test of the D-4.1 drag-and-drop fix (owner-verified in Phase 4 T9, Tests A/B/C PASS; the security-relevant no-injection property is static, verified in Task 2 S1–S4)
+- REST endpoint runtime re-test (F-1 fix behavior verified in Task 1 C2–C4 against the same live code, Task 2 S10)
+- Real-device behavior (covered by Phase 4 T13, owner-performed; no change since affects mobile rendering)
 
 **Risks & open questions:**
-- None introduced. The REST arg change is behavior-neutral for all valid requests (route regex already constrains `id` to digits); the only behavioral delta is that a non-numeric `id` — unreachable via the route regex — would now return 400 `rest_invalid_param` instead of 404 `ani_gpa_group_not_found`.
+- **Task 2: none introduced.** No actionable security or compatibility defects found; no application code changed.
+- Task 1: the REST arg change is behavior-neutral for all valid requests (route regex already constrains `id` to digits); the only behavioral delta is that a non-numeric `id` — unreachable via the route regex — would now return 400 `rest_invalid_param` instead of 404 `ani_gpa_group_not_found`.
 - O-1 (`isNew` unused localized key) remains as a documented, accepted observation.
-- OI-7 (14px group-editor overflow at 375px) remains OPEN / ACCEPTED AS-IS (not in Task 1 scope; not touched).
+- OI-7 (14px group-editor overflow at 375px) remains OPEN / ACCEPTED AS-IS (not a security/compatibility defect; not in Task 1/2 scope; not touched).

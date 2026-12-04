@@ -181,6 +181,11 @@ function ani_gpa_register_rest_routes() {
 			'permission_callback' => 'ani_gpa_rest_group_attributes_permission',
 			'args'                => array(
 				'id'         => array(
+					// `type` is required in REST arg schemas since WP 5.5 (its
+					// absence triggers _doing_it_wrong() on every request). The
+					// route regex already constrains {id} to digits, so this is
+					// defense in depth.
+					'type'              => 'integer',
 					'validate_callback' => 'rest_validate_request_arg',
 				),
 				'product_id' => array(

@@ -6,17 +6,18 @@
  *  - the `ani_gpa_group` CPT (hidden, no automatic menu),
  *  - the WooCommerce Products submenu (immediately after Attributes, D43),
  *  - the GPA admin page with two independently-saved sections (گروه‌های ویژگی
- *    placeholder + تنظیمات نمایش display settings, D46),
+ *    group management + تنظیمات نمایش display settings, D46),
  *  - the display-settings save handler (`admin_post_ani_gpa_save_settings`, D46),
  *  - the Anishop Customizer navigation guide (Appearance → Customize → Anishop,
  *    D46 — the GPA Table Style control was removed from the Customizer),
  *  - the asset handle registration (registration only; no premature enqueue).
  *
- * Phase 3.1 scope (important):
- *  - No group CRUD UI (Phase 3.2). The group-management section is a placeholder.
- *  - No product integration (Phase 3.3).
- *  - No frontend rendering / CSS (Phase 3.4).
- *  - Assets are registered (handles reserved) but NOT enqueued.
+ * Module state (Phases 3.1–3.5 complete): the group CRUD UI (admin.php), the
+ * product integration (product.php), and the frontend table styles (styles.php)
+ * are implemented. Assets are registered here and enqueued conditionally by
+ * `ani_gpa_enqueue_admin_assets()` (admin screens), `ani_gpa_enqueue_product_assets()`
+ * (product.php, product edit screens), and `ani_gpa_enqueue_frontend_styles()`
+ * (styles.php, single product pages with a non-default table style).
  *
  * @package Anishop
  */
@@ -167,16 +168,15 @@ add_action( 'admin_menu', 'ani_gpa_reorder_products_submenu', 99 );
  * Render the GPA admin page (two independently-saved sections, D46).
  *
  * The page contains two visually separated sections:
- *  - **گروه‌های ویژگی** (group management) — a Phase 3.1 placeholder; the full
- *    group list / CRUD UI is implemented in Phase 3.2.
+ *  - **گروه‌های ویژگی** (group management) — the group list (name, attribute
+ *    count, status, edit + delete actions) with an "Add New" button linking to
+ *    the native CPT editor (admin.php).
  *  - **تنظیمات نمایش** (display settings) — the `table_style` select, saved via
  *    the dedicated `admin_post_ani_gpa_save_settings` handler.
  *
- * Each section has its own form and save behavior. The group-management section
- * has no form in Phase 3.1 (no CRUD). The display-settings section has its own
- * form and save button. Saving display settings never touches group-management
- * data, and (in Phase 3.2) group-management submissions will not touch display
- * settings.
+ * The two sections are saved independently: the display-settings section has
+ * its own form and save button, and saving display settings never touches
+ * group-management data (group saves happen in the native CPT editor).
  *
  * @return void
  */
@@ -442,10 +442,7 @@ add_action( 'customize_register', 'ani_gpa_customize_register' );
  * Get the version for a GPA asset file.
  *
  * Uses `filemtime` (the established child theme convention) when the file
- * exists. In Phase 3.1 the asset files do not exist yet (they are created in
- * Phases 3.2/3.4), so a stable fallback version is used until then. Because
- * this runs on every page load, the version automatically becomes the real
- * `filemtime` as soon as the file is created.
+ * exists; a stable fallback version is used if the file is missing.
  *
  * @param string $file Absolute path to the asset file.
  * @return string The asset version.
@@ -460,9 +457,10 @@ function ani_gpa_asset_version( $file ) {
 /**
  * Register the GPA admin asset handles (registration only — no enqueue).
  *
- * The handles are reserved now so that Phases 3.2/3.3 can enqueue them without
- * re-registering. The asset files are created in those phases; until then the
- * version falls back to a stable value.
+ * The handles are registered here so that the enqueue callbacks
+ * (`ani_gpa_enqueue_admin_assets()` in this file and
+ * `ani_gpa_enqueue_product_assets()` in product.php) can enqueue them without
+ * re-registering.
  *
  * @return void
  */
@@ -554,8 +552,9 @@ add_action( 'admin_enqueue_scripts', 'ani_gpa_enqueue_admin_assets' );
 /**
  * Register the GPA frontend asset handle (registration only — no enqueue).
  *
- * The handle is reserved now so that Phase 3.4 can enqueue it on single product
- * pages with a non-default table style. The asset file is created in Phase 3.4.
+ * The handle is registered here so that `ani_gpa_enqueue_frontend_styles()`
+ * (styles.php) can enqueue it on single product pages with a non-default table
+ * style without re-registering.
  *
  * @return void
  */

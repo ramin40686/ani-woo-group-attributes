@@ -5,13 +5,15 @@
 **Branch:** `phase-4-execution`
 **Base SHA:** `506f3f985e0099a842643962e46d163e1bd1198b` (= `main` after Phase 3.5 merge)
 
-> **Current state (2026-12-04, updated):** T1 **PARTIAL** (existing-group reorder FAIL — D-4.1).
+> **Current state (2026-12-04, updated):** T1 **PARTIAL** (existing-group reorder FAIL — D-4.1,
+> now **RESOLVED** on branch `fix/d-4-1-existing-group-drag-drop`).
 > T2, T3, T4, T5, T6, T10, T11, T12 PASS. T7 **PARTIAL** (no-groups and zero-attribute product
 > states untested). T8 **PARTIAL** (REST error states PASS; network-failure reproduced via CDP —
 > loading terminates, retry works, raw status `0` in error text; permission-denied unverified).
-> T9 **DEFECT** (D-4.1 — drag-and-drop reordering no-op for server-rendered items, deferred).
+> T9 **DEFECT RESOLVED** (D-4.1 — drag-and-drop reordering no-op for server-rendered items;
+> fixed via event delegation, owner-verified 2026-12-04).
 > T13 **IN PROGRESS** — owner performed 14 real-device tests on iPhone 12 Pro (all confirmed
-> successful by the project owner). **No source files were modified** during Phase 4. The phase
+> successful by the project owner). The phase
 > is **not complete** and has **not** been merged into `main`.
 
 ---
@@ -262,7 +264,7 @@ Test the functionality in the real Anishop environment. Required tests:
 
 > Phase 4 roadmap (`docs/PROJECT-ROADMAP.md` §3, Phase 4) states: *"Fix verified defects before declaring completion."* That line is a general completion gate and does **not** explicitly authorize reopening and modifying functionality that was already completed and owner-approved in an earlier phase (Phase 3.2, group editor). Per the project owner's decision (2026-12-04), defects in previously owner-approved Phase 3.2 functionality are **documented here and deferred** to a separately authorized implementation task rather than fixed within Phase 4. Phase 4 scope is therefore **test + document**, not fix, for pre-existing approved-phase defects.
 
-### D-4.1 — Group editor drag-and-drop reordering is a no-op for server-rendered (saved) attributes — **OPEN (deferred, requires separate authorization)**
+### D-4.1 — Group editor drag-and-drop reordering is a no-op for server-rendered (saved) attributes — **RESOLVED (2026-12-04)**
 
 **Severity:** High (core Phase 3.2 feature — in-group attribute ordering — is unusable in the primary real-world scenario).
 
@@ -289,13 +291,33 @@ Test the functionality in the real Anishop environment. Required tests:
 - After 5 rapid drags: order **unchanged** (`rapid_order_changed: false`), but `rapid_stable: true` and `rapid_no_duplicates: true` (no corruption)
 - Debug probe: `dragstartFired: true`, `dragoverFired: true`, `srcDragging: false` (post-`dragend`), `orderAfter` = `[pa_color, pa_country, pa_memory-capacity]`
 
-**Status:** **OPEN — NOT fixed, NOT resolved.** Deferred per owner decision (2026-12-04). Requires a **separately authorized implementation task** (Phase 3.2 group editor). Suggested fix direction (for the future task, not implemented here): attach `dragstart`/`dragend` to server-rendered items as well — e.g., event delegation on the container for `dragstart`/`dragend`, or a one-time bind loop over existing `.ani-gpa-attribute` items at `initGroupEditor()` init.
+**Status:** **RESOLVED (2026-12-04).** Fixed via event delegation on the container for `dragstart`/`dragend` (branch `fix/d-4-1-existing-group-drag-drop`).
 
-**Not modified:** No PHP/JS/CSS/source file was changed for this defect (per owner decision).
+**Fix implementation:**
+- **File:** `assets/js/ani-group-product-attributes-admin.js`
+- **Approach:** Removed the per-item `dragstart`/`dragend` listeners from `createItem()` and replaced them with container-level event delegation (same pattern already used for the remove button). The delegated handlers walk up from `e.target` to find the closest `.ani-gpa-attribute` element, set/clear the `dragged` closure variable, and toggle the `ani-gpa-attribute--dragging` class. This ensures both server-rendered and picker-added items are handled uniformly.
+- **No PHP, CSS, REST API, or data model changes.**
+
+**Acceptance tests (owner-performed, real browser, 2026-12-04):**
+
+| Test | Group | Scenario | Result |
+|------|-------|----------|--------|
+| A — Existing saved attributes | 17654 (3 attrs: `pa_color`, `pa_country`, `pa_memory-capacity`) | Reorder server-rendered items, save, reload | **PASS** |
+| B — Newly added attributes | 17661 (1 attr: `pa_garanti` + 2 picker-added) | Reorder picker-added items, save, reload | **PASS** |
+| C — Mixed existing + new | 17654 (3 existing + 1 picker-added) | Reorder all 4 items across origins, save, reload | **PASS** |
+
+**Regression checks (owner-confirmed):**
+- Add attribute: OK
+- Remove attribute: OK
+- Save group: OK
+- No duplicate attributes introduced
+- No unrelated group metadata changes
+- Browser console: no new JavaScript errors
 
 ## 5. Changed files
 
-**Source files changed: NONE.** Per the owner's decision (2026-12-04), the D-4.1 drag-and-drop defect is documented and deferred — no PHP/JS/CSS/source file was modified during Phase 4. Phase 4 is a test + documentation phase; it made no production code changes.
+**Source files changed (D-4.1 fix, branch `fix/d-4-1-existing-group-drag-drop`):**
+- `assets/js/ani-group-product-attributes-admin.js` — replaced per-item `dragstart`/`dragend` listeners in `createItem()` with container-level event delegation (D-4.1 fix).
 
 **Files created (this task):**
 - `reports/phase-4-execution-report.md` — this report (created).

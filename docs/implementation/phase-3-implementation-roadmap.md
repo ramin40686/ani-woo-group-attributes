@@ -72,7 +72,7 @@ point. It is the single planning artifact that Phase 3.1+ will execute against.
 | Phase 3.3 | Product Data → Attributes integration (Load) | **COMPLETE — OWNER ACCEPTED (2026-11-30)** — branch `feat/phase-3-3-product-load` |
 | Phase 3.4 | Frontend uniform table styles (CSS-only) | **COMPLETE — OWNER ACCEPTED (2026-12-01)** — branch `fix/phase-3-4-boxed-row-cards`, final commit `5e4f973` |
 | Phase 3.5 | i18n, asset finalization, module integration & regression | **COMPLETE (2026-12-03)** — sections A–F; finding §7.4 accepted as-is by owner (tracked as OI-7); branch `phase-3-5-module-finalization`; **not yet merged into `main`** (awaiting owner review + explicit merge authorization) |
-| Phase 4 | Integration and testing in the real Anishop environment | NOT STARTED (unchanged) |
+| Phase 4 | Integration and testing in the real Anishop environment | **COMPLETE — 2026-12-04** (closed with documented residual limitations and owner-approved exceptions; branch `phase-4-execution`; not yet merged into `main`) |
 | Phase 5 | Optimization and finalization | NOT STARTED (unchanged) |
 
 > **Phase discipline (project rules):** each subphase is a separate task. Completing one
@@ -962,8 +962,9 @@ approval gates are:
 > **G5 status (2026-12-03, updated 2026-12-04):** Phase 3.5 work is complete (sections A–F; final report
 > `reports/2026-12-02-phase-3-5-module-finalization.md`). Finding §7.4 was accepted as-is
 > by the owner and tracked as OI-7. G5 result approval was granted and `phase-3-5-module-finalization`
-> was **merged into `main`** (2026-12-01, merge commit `0f8675a`). **Phase 4 has started** and remains
-> **IN PROGRESS** (branch `phase-4-execution`; T1–T12 complete, T13 IN PROGRESS).
+> was **merged into `main`** (2026-12-01, merge commit `0f8675a`). **Phase 4 is COMPLETE**
+> (2026-12-04, branch `phase-4-execution`; closed with documented residual limitations and
+> owner-approved exceptions; not yet merged into `main`).
 
 
 ---

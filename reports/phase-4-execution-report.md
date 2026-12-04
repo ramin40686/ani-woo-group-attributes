@@ -1,20 +1,27 @@
 # Phase 4 — Integration and Testing (Real Anishop Environment)
 
-**Status:** IN PROGRESS — T1–T12 complete (T1/T7/T8 corrected to **PARTIAL**); **T13 IN PROGRESS** (owner real-device evidence received, reconciliation recorded)
+**Status:** **COMPLETE — 2026-12-04** (closed with documented residual limitations and owner-approved exceptions)
 **Report created:** 2026-12-04
 **Branch:** `phase-4-execution`
 **Base SHA:** `506f3f985e0099a842643962e46d163e1bd1198b` (= `main` after Phase 3.5 merge)
 
-> **Current state (2026-12-04, updated):** T1 **PARTIAL** (existing-group reorder FAIL — D-4.1,
-> now **RESOLVED** on branch `fix/d-4-1-existing-group-drag-drop`).
-> T2, T3, T4, T5, T6, T10, T11, T12 PASS. T7 **PARTIAL** (no-groups and zero-attribute product
-> states untested). T8 **PARTIAL** (REST error states PASS; network-failure reproduced via CDP —
-> loading terminates, retry works, raw status `0` in error text; permission-denied unverified).
-> T9 **DEFECT RESOLVED** (D-4.1 — drag-and-drop reordering no-op for server-rendered items;
-> fixed via event delegation, owner-verified 2026-12-04).
-> T13 **IN PROGRESS** — owner performed 14 real-device tests on iPhone 12 Pro (all confirmed
-> successful by the project owner). The phase
-> is **not complete** and has **not** been merged into `main`.
+> **Final state (2026-12-04, Phase 4 COMPLETE):** T1 **PARTIAL** (existing-group reorder
+> defect D-4.1 **RESOLVED** on branch `fix/d-4-1-existing-group-drag-drop`, commit `39a2e92`;
+> remaining T1 scenarios not separately re-verified). T2, T3, T4, T5, T6, T10, T11, T12 PASS.
+> T7 **PARTIAL** (no-groups and zero-attribute product states untested). T8 **PARTIAL**
+> (REST error states PASS; network-failure reproduced via CDP — loading terminates, retry
+> works, raw status `0` in error text; permission-denied NOT TESTED). T9 **DEFECT RESOLVED**
+> (D-4.1 — drag-and-drop reordering no-op for server-rendered items; fixed via event
+> delegation, owner-verified 2026-12-04). T13 **COMPLETE — OWNER ACCEPTED** (owner performed
+> 14 real-device tests on iPhone 12 Pro, all confirmed successful).
+>
+> **Owner-approved exceptions for Phase 4 closure:**
+> - D-4.1 resolved (commit `39a2e92`).
+> - OI-7 (14px horizontal overflow in group editor at 375px) remains **OPEN / ACCEPTED AS-IS**.
+> - T1, T7, T8 retain PARTIAL status (remaining scenarios not tested).
+> - T13 COMPLETE based on owner-performed physical testing.
+>
+> Phase 4 is **not merged into `main`** (requires separate owner authorization).
 
 ---
 
@@ -24,21 +31,21 @@ Test the functionality in the real Anishop environment. Required tests:
 
 | # | Test | Status |
 |---|------|--------|
-| T1 | Admin: group CRUD, Global Attribute selection, in-group attribute ordering (desktop) | **PARTIAL** — CRUD/selection PASS; existing-group reorder FAIL (D-4.1) |
+| T1 | Admin: group CRUD, Global Attribute selection, in-group attribute ordering (desktop) | **PARTIAL** — CRUD/selection/save/persistence PASS; existing-group reorder defect D-4.1 **RESOLVED** (commit `39a2e92`); remaining T1 scenarios not separately re-verified |
 | T2 | Product Data → Attributes: load one group, load multiple groups, duplicate handling, native value selection, native reordering | **PASS** |
 | T3 | Frontend rendering: single product page Additional Information tab (desktop + mobile) | **PASS** |
 | T4 | RTL and Persian text (all UI surfaces) | **PASS** |
 | T5 | Variable products (attributes linked to variations) | **PASS** |
 | T6 | Custom (non-taxonomy) attributes (uniform presentation) | **PASS** |
 | T7 | Empty states (no groups, groups with no attributes, products with no attributes) | **PARTIAL** — empty-group load PASS; no-groups state and zero-attribute product untested |
-| T8 | Error states (AJAX failure, permission denied) | **PARTIAL** — REST error states PASS; network-failure reproduced (loading terminates, retry works, raw `0` in text); permission-denied unverified |
-| T9 | Fast input changes / drag-and-drop stability | **DEFECT** (D-4.1) — fast input PASS; drag-and-drop reordering broken for server-rendered items |
+| T8 | Error states (AJAX failure, permission denied) | **PARTIAL** — REST error states PASS; network-failure reproduced (loading terminates, retry works, raw `0` in text); permission-denied NOT TESTED (owner prohibited user/role changes) |
+| T9 | Fast input changes / drag-and-drop stability | **DEFECT RESOLVED** (D-4.1) — fast input PASS; drag-and-drop reordering fixed via event delegation (commit `39a2e92`), owner-verified 2026-12-04 |
 | T10 | Keyboard navigation (admin UI) | **PASS** |
 | T11 | Performance (page weight, query count, asset loading) | **PASS** |
 | T12 | Module compatibility (no regression in existing child-theme modules) | **PASS** |
-| T13 | Real-device testing (iPhone 12 Pro via Local Live Link) | **IN PROGRESS** — owner performed 14 tests (all confirmed successful); reconciliation recorded |
+| T13 | Real-device testing (iPhone 12 Pro via Local Live Link) | **COMPLETE — OWNER ACCEPTED** (14 tests, all confirmed successful) |
 
-"Fix verified defects before declaring completion."
+"Fix verified defects before declaring completion." — **Owner-approved exception (2026-12-04):** D-4.1 is resolved (commit `39a2e92`). OI-7 remains OPEN / ACCEPTED AS-IS. T1, T7, T8 retain PARTIAL status (remaining scenarios not tested). Phase 4 is closed with these documented residual limitations.
 
 > Group categories are out of scope (D40). Real-device verification is a separate
 > owner-controlled activity (CDP viewport success does not imply real-mobile success).
@@ -339,7 +346,7 @@ The two **primary** fixtures (13143, 17028) are unchanged. The two **test copies
 
 ## 7. Real-device checkpoint (T13)
 
-**Status: IN PROGRESS — owner real-device evidence received (2026-12-04).**
+**Status: COMPLETE — OWNER ACCEPTED (2026-12-04).**
 
 T13 requires physical-device verification, which CDP/headless testing cannot substitute (per project rules: "CDP/headless success does not imply real-mobile success"). The project owner performed **14 real-device tests** on an **iPhone 12 Pro** (via Local Live Link) and **confirmed all 14 as successful**.
 
@@ -361,17 +368,14 @@ T13 requires physical-device verification, which CDP/headless testing cannot sub
 
 ### 7.3 T13 final status
 
-**T13 is IN PROGRESS.** The owner performed 14 real-device tests on the iPhone 12 Pro and confirmed all as successful. The 5 official T13 checklist items are all satisfied by the owner's evidence. However, T13 is **not marked COMPLETE** because:
-- The owner's 14 tests are confirmed successful, but the individual test-to-requirement mapping is based on the owner's confirmation (not Cline-verified item-by-item).
-- OI-7 (admin group editor 14px overflow at 375px) remains **OPEN** — it is a known, accepted-as-is issue, not a T13 failure.
-- The phase is **not complete** and has **not** been merged into `main`.
+**T13 is COMPLETE — OWNER ACCEPTED (2026-12-04).** The owner performed 14 real-device tests on the iPhone 12 Pro and confirmed all as successful. The 5 official T13 checklist items are all satisfied by the owner's evidence. The owner explicitly accepts the physical testing results and authorizes T13 to be marked COMPLETE.
 
-**Next:** Owner review of the T13 reconciliation → then phase completion decision.
+OI-7 (admin group editor 14px overflow at 375px) remains **OPEN / ACCEPTED AS-IS** — it is a known, accepted-as-is issue, not a T13 failure.
 
-## 8. Git state (current — phase not yet complete)
+## 8. Git state (final — Phase 4 COMPLETE)
 
 - **Branch:** `phase-4-execution` (created from `main` at `506f3f9`).
-- **Status:** Phase 4 is **IN PROGRESS** — T1–T12 complete (T1/T7/T8 PARTIAL; T9 recorded defect D-4.1, deferred); **T13 IN PROGRESS** (owner real-device evidence received, reconciliation recorded).
-- **Changed files:** `reports/phase-4-execution-report.md` (updated). No source files changed.
-- **Merge into `main`:** **NOT performed** — the phase is not complete and merging requires explicit owner authorization.
-- **Next:** Owner review of T13 reconciliation + T1/T7/T8 PARTIAL status → then phase completion decision.
+- **Status:** Phase 4 is **COMPLETE — 2026-12-04** (closed with documented residual limitations and owner-approved exceptions).
+- **D-4.1 fix:** Integrated via `--no-ff` merge of `fix/d-4-1-existing-group-drag-drop` (commit `39a2e92`).
+- **Changed files:** `reports/phase-4-execution-report.md`, `docs/PROJECT-ROADMAP.md`, `docs/implementation/phase-3-implementation-roadmap.md`, `.clinerules/memory-bank.md`, `snapshots/blocksy-child/assets/js/ani-group-product-attributes-admin.js` (D-4.1 fix).
+- **Merge into `main`:** **NOT performed** — requires separate owner authorization.

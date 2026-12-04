@@ -2,7 +2,7 @@
 
 Advanced WooCommerce Product Group Attributes manager in the free version of the Blocksy WordPress theme
 
-Project status: **Phase 0, 0.1, 1, 1.1, 1.1.1, 2A.1, 2A.2, 2A.3, 2B complete — Phase 3.1 + 3.2 complete (owner-approved); Phase 3.3 PENDING**
+Project status: **Phase 0, 0.1, 1, 1.1, 1.1.1, 2A.1, 2A.2, 2A.3, 2B, 3.1, 3.2, 3.3, 3.4, 3.5, 4 complete — Phase 5 NOT STARTED**
 Project type: WordPress / Blocksy / WooCommerce
 Target website: Anishop
 Target URL: http://anishop.local
@@ -228,7 +228,7 @@ The preferred approach is the simplest architecture that provides all required f
 
 ### Phase 3 – Full Implementation
 
-Status: **IN PROGRESS** — 3.1 + 3.2 COMPLETE (owner-approved); 3.3 PENDING
+Status: **COMPLETE** — 3.1, 3.2, 3.3, 3.4, 3.5 all complete (owner-approved/accepted). Merged into `main` (2026-12-01, merge commit `0f8675a`).
 
 Objective: Build the complete WooCommerce Group Product Attributes module.
 
@@ -244,7 +244,9 @@ Use incremental implementation and verify each component before proceeding.
 
 ### Phase 4 – Integration and Testing
 
-Status: NOT STARTED
+Status: **COMPLETE — 2026-12-04** (closed with documented residual limitations and owner-approved exceptions). Branch: `phase-4-execution`. Not yet merged into `main` (requires separate owner authorization).
+
+> **Owner-approved exceptions:** D-4.1 resolved (commit `39a2e92`). OI-7 (14px overflow in group editor at 375px) remains OPEN / ACCEPTED AS-IS. T1, T7, T8 retain PARTIAL status (remaining scenarios not tested). T13 COMPLETE based on owner-performed physical testing (iPhone 12 Pro, 14 tests, all confirmed successful).
 
 Test the feature in the actual Anishop environment.
 

@@ -1,16 +1,18 @@
 # Phase 4 — Integration and Testing (Real Anishop Environment)
 
-**Status:** IN PROGRESS — T1–T12 complete; **T13 PENDING** owner real-device verification (iPhone 12 Pro)
+**Status:** IN PROGRESS — T1–T12 complete (T1/T7/T8 corrected to **PARTIAL**); **T13 IN PROGRESS** (owner real-device evidence received, reconciliation recorded)
 **Report created:** 2026-12-04
 **Branch:** `phase-4-execution`
 **Base SHA:** `506f3f985e0099a842643962e46d163e1bd1198b` (= `main` after Phase 3.5 merge)
 
-> **Current state (2026-12-04):** T1–T8 PASS. T9 surfaced a verified functional defect in the
-> Phase 3.2 group editor (drag-and-drop reordering is a no-op for server-rendered items) —
-> recorded as **D-4.1** and **deferred** per owner decision (not fixed in Phase 4). T10, T11,
-> T12 PASS. T13 (real-device) is pending owner verification on an iPhone 12 Pro. **No source
-> files were modified** during Phase 4. The phase is **not complete** and has **not** been
-> merged into `main`.
+> **Current state (2026-12-04, updated):** T1 **PARTIAL** (existing-group reorder FAIL — D-4.1).
+> T2, T3, T4, T5, T6, T10, T11, T12 PASS. T7 **PARTIAL** (no-groups and zero-attribute product
+> states untested). T8 **PARTIAL** (REST error states PASS; network-failure reproduced via CDP —
+> loading terminates, retry works, raw status `0` in error text; permission-denied unverified).
+> T9 **DEFECT** (D-4.1 — drag-and-drop reordering no-op for server-rendered items, deferred).
+> T13 **IN PROGRESS** — owner performed 14 real-device tests on iPhone 12 Pro (all confirmed
+> successful by the project owner). **No source files were modified** during Phase 4. The phase
+> is **not complete** and has **not** been merged into `main`.
 
 ---
 
@@ -20,19 +22,19 @@ Test the functionality in the real Anishop environment. Required tests:
 
 | # | Test | Status |
 |---|------|--------|
-| T1 | Admin: group CRUD, Global Attribute selection, in-group attribute ordering (desktop) | **PASS** |
+| T1 | Admin: group CRUD, Global Attribute selection, in-group attribute ordering (desktop) | **PARTIAL** — CRUD/selection PASS; existing-group reorder FAIL (D-4.1) |
 | T2 | Product Data → Attributes: load one group, load multiple groups, duplicate handling, native value selection, native reordering | **PASS** |
 | T3 | Frontend rendering: single product page Additional Information tab (desktop + mobile) | **PASS** |
 | T4 | RTL and Persian text (all UI surfaces) | **PASS** |
 | T5 | Variable products (attributes linked to variations) | **PASS** |
 | T6 | Custom (non-taxonomy) attributes (uniform presentation) | **PASS** |
-| T7 | Empty states (no groups, groups with no attributes, products with no attributes) | **PASS** |
-| T8 | Error states (AJAX failure, permission denied) | **PASS** |
+| T7 | Empty states (no groups, groups with no attributes, products with no attributes) | **PARTIAL** — empty-group load PASS; no-groups state and zero-attribute product untested |
+| T8 | Error states (AJAX failure, permission denied) | **PARTIAL** — REST error states PASS; network-failure reproduced (loading terminates, retry works, raw `0` in text); permission-denied unverified |
 | T9 | Fast input changes / drag-and-drop stability | **DEFECT** (D-4.1) — fast input PASS; drag-and-drop reordering broken for server-rendered items |
 | T10 | Keyboard navigation (admin UI) | **PASS** |
 | T11 | Performance (page weight, query count, asset loading) | **PASS** |
 | T12 | Module compatibility (no regression in existing child-theme modules) | **PASS** |
-| T13 | Real-device testing (iPhone 12 Pro via Local Live Link) | PENDING — requires owner |
+| T13 | Real-device testing (iPhone 12 Pro via Local Live Link) | **IN PROGRESS** — owner performed 14 tests (all confirmed successful); reconciliation recorded |
 
 "Fix verified defects before declaring completion."
 
@@ -64,7 +66,7 @@ Test the functionality in the real Anishop environment. Required tests:
 
 ## 3. Test results
 
-### T1 — Admin: group CRUD, Global Attribute selection, in-group attribute ordering (desktop) — **PASS**
+### T1 — Admin: group CRUD, Global Attribute selection, in-group attribute ordering (desktop) — **PARTIAL**
 
 **Method:** CDP/headless browser (Chrome, 1440×900) + WP-CLI state checks. Test user `gpa_phase4_test` (administrator).
 
@@ -72,12 +74,13 @@ Test the functionality in the real Anishop environment. Required tests:
 1. **Create group** — opened `post-new.php?post_type=ani_gpa_group`, set title «GPA TEST — Phase 4 T1 Group», saved. New group created (ID 17663). `[CDP/HEADLESS EVIDENCE]`
 2. **Add Global Attribute** — in the group editor, selected `pa_garanti` (گارانتی کالا) from the available-attributes list. The attribute appeared in the group's ordered list. `[CDP/HEADLESS EVIDENCE]`
 3. **Add second attribute** — selected `pa_color` (انتخاب رنگ). The group now had 2 attributes. `[CDP/HEADLESS EVIDENCE]`
-4. **Drag-and-drop reorder** — dragged `pa_color` above `pa_garanti` using jQuery UI sortable (mousedown/mousemove/mouseup sequence). The order changed to [pa_color, pa_garanti]. `[CDP/HEADLESS EVIDENCE]`
+4. **Drag-and-drop reorder (new group, picker-added items)** — dragged `pa_color` above `pa_garanti` using jQuery UI sortable (mousedown/mousemove/mouseup sequence). The order changed to [pa_color, pa_garanti]. `[CDP/HEADLESS EVIDENCE]`
 5. **Save** — clicked the native "Save" button. The group was saved. `[CDP/HEADLESS EVIDENCE]`
 6. **Persistence** — reloaded the group editor. The attributes persisted in the reordered state [pa_color, pa_garanti]. WP-CLI confirmed `_ani_gpa_group_attributes` meta = `["pa_color", "pa_garanti"]`. `[CDP/HEADLESS EVIDENCE]` + `[WP-CLI STATE]`
 7. **Delete** — moved the group to trash. WP-CLI confirmed `post_status = trash`. `[WP-CLI STATE]`
+8. **Drag-and-drop reorder (existing group, server-rendered items)** — opened existing group 17654 (3 saved attributes: `pa_color`, `pa_country`, `pa_memory-capacity`). Attempted drag-and-drop reorder. **Order unchanged** — the reorder is a no-op for server-rendered items. `[CDP/HEADLESS EVIDENCE]` — **FAIL** (see D-4.1)
 
-**Result:** All T1 sub-tests passed. Group CRUD, Global Attribute selection, in-group ordering, save, persistence, and deletion all work correctly.
+**Result:** T1 is **PARTIAL**. Group CRUD, Global Attribute selection, save, persistence, and deletion all work correctly. Drag-and-drop reordering works for **picker-added items in a new editing session** (step 4) but **fails for server-rendered (saved) items** in an existing group (step 8) — this is the D-4.1 defect. The T1 "in-group attribute ordering" requirement is only partially satisfied: it works for new groups but not for existing groups with saved attributes.
 
 ### T2 — Product Data → Attributes: load one group, load multiple groups, duplicate handling, native value selection, native reordering — **PASS**
 
@@ -152,32 +155,48 @@ Test the functionality in the real Anishop environment. Required tests:
 
 **Screenshot:** `temp/phase-4/t6-17601-uniform.png`.
 
-### T7 — Empty states (no groups, groups with no attributes, products with no attributes) — **PASS**
+### T7 — Empty states (no groups, groups with no attributes, products with no attributes) — **PARTIAL**
 
 **Method:** WP-CLI (group creation/deletion) + CDP/headless browser (load test). Product: 17601 (simple fixture, 11 attributes).
 
 **Steps and evidence:**
-1. **Group list (no-groups state)** — CDP confirmed the GPA group list page renders correctly with the existing groups (17654, 17661). The list is not empty. The no-groups empty state was not directly tested (groups exist), but the list page handles the populated state correctly. `[CDP/HEADLESS EVIDENCE]`
-2. **Group with no attributes** — WP-CLI created an empty group (ID 17668, no attributes). CDP loaded the empty group into product 17601. Status: «هیچ ویژگی جدیدی افزوده نشد (همه قبلا‌ً وجود داشتند).» (No new attributes added). Row count: 11 → 11 (no rows inserted). The empty group was then deleted via WP-CLI. `[WP-CLI STATE]` + `[CDP/HEADLESS EVIDENCE]`
-3. **Product with attributes (frontend)** — CDP confirmed the Additional Information tab is present with 11 rows for product 17601. A product with zero attributes was not directly tested (no fixture product has zero attributes), but the native WooCommerce behavior is to hide the Additional Information tab when no attributes exist. `[CDP/HEADLESS EVIDENCE]`
+1. **Group list (no-groups state)** — CDP confirmed the GPA group list page renders correctly with the existing groups (17654, 17661). The list is not empty. **The no-groups empty state was NOT directly tested** (groups exist in the environment; deleting all groups to test the empty state was not performed to avoid disrupting the test environment). `[CDP/HEADLESS EVIDENCE]` — **UNTESTED**
+2. **Group with no attributes** — WP-CLI created an empty group (ID 17668, no attributes). CDP loaded the empty group into product 17601. Status: «هیچ ویژگی جدیدی افزوده نشد (همه قبلا‌ً وجود داشتند).» (No new attributes added). Row count: 11 → 11 (no rows inserted). The empty group was then deleted via WP-CLI. `[WP-CLI STATE]` + `[CDP/HEADLESS EVIDENCE]` — **PASS**
+3. **Product with zero attributes (frontend)** — **NOT directly tested.** No fixture product has zero attributes. The native WooCommerce behavior is to hide the Additional Information tab when no attributes exist, but this was not verified on a real zero-attribute product. `[NOT TESTED]` — **UNTESTED**
 
-**Result:** The empty group (no attributes) correctly inserts no rows when loaded. The group list page renders correctly. The native WooCommerce behavior for products with no attributes is preserved (the Additional Information tab is hidden when no attributes exist).
+**Result:** T7 is **PARTIAL**. The empty-group (no attributes) load correctly inserts no rows (PASS). However, two of the three T7 sub-states were **not tested**: (a) the no-groups empty state on the group list page, and (b) a product with zero attributes on the frontend. These remain unverified.
 
 **Screenshots:** `temp/phase-4/t7-group-list.png`, `t7b-empty-group-load.png`.
 
-### T8 — Error states (AJAX failure, permission denied) — **PASS**
+### T8 — Error states (AJAX failure, permission denied) — **PARTIAL**
 
-**Method:** CDP/headless browser (REST API calls). Group: 17661 (pa_garanti). Product: 17601.
+**Method:** CDP/headless browser (REST API calls + network-failure simulation). Group: 17661 (pa_garanti). Product: 17601.
 
-**Steps and evidence:**
+**Sub-test A — REST API error states: PASS.**
 1. **Invalid product ID** (`product_id=abc`) — REST API returned status 400, code `ani_gpa_invalid_product_id`, message «پارامتر product_id باید یک عدد صحیح مثبت باشد.» (The product_id parameter must be a positive integer.) `[CDP/HEADLESS EVIDENCE]`
 2. **Non-existent product** (`product_id=999999`) — REST API returned status 404, code `ani_gpa_product_not_found`, message «محصول مورد اشاره وجود ندارد.» (The referenced product does not exist.) `[CDP/HEADLESS EVIDENCE]`
 3. **Valid product** (`product_id=17601`) — REST API returned status 200 with the group's attributes (pa_garanti). `[CDP/HEADLESS EVIDENCE]`
 4. **Missing product_id** — REST API returned status 400, code `rest_missing_callback_param`, message «پارامتر(های) گمشده: product_id» (Missing parameter(s): product_id). `[CDP/HEADLESS EVIDENCE]`
 
-**Result:** All REST API error states are handled correctly with appropriate HTTP status codes and clear error messages. The permission denied test was not directly tested (requires a user without the `edit_product` capability), but the REST endpoint's permission check is in place (D45). The AJAX failure test was not directly tested (requires simulating a network error), but the error handling is in place.
+**Sub-test B — Network failure (AJAX failure): REPRODUCED via CDP.**
+1. **Setup** — opened product 17601 editor, selected group 17661 in the GPA load panel, enabled the Load button.
+2. **Network emulation** — used CDP `Network.emulateNetworkConditions` to simulate offline conditions (latency: 0, download: -1, upload: -1).
+3. **Clicked Load** — the button entered the loading state (disabled, text «در حال بارگذاری…»).
+4. **Request failed** — the REST request failed due to the offline condition. The loading state **terminated correctly** (button re-enabled, text no longer «در حال بارگذاری…»).
+5. **Error message displayed** — status text: «بارگذاری گروه ناموفق بود: 0» (Group loading failed: 0). The raw status code `0` (indicating a network-level failure, not an HTTP error) is shown in the error text.
+6. **Retry available** — the Load button was **re-enabled** after the error, allowing the admin to retry. `[CDP/HEADLESS EVIDENCE]`
 
-**Result JSON:** `temp/phase-4/t8-result.json`.
+**Findings (network failure):**
+- **Loading terminates correctly:** Yes — the loading state ends when the request fails.
+- **Retry works:** Yes — the Load button is re-enabled after the error.
+- **Raw status code `0` in error text:** The fallback error message includes `jqXHR.status`, which is `0` for network-level failures (not an HTTP status code). This is **not user-friendly** — the admin sees «ناموفق بود: 0» without context. A more descriptive message (e.g., «اتصال به سرور برقرار نشد» / "Could not connect to the server") would be better UX. This is a **minor UX issue**, not a functional defect.
+
+**Sub-test C — Permission denied: UNVERIFIED.**
+- The permission-denied scenario (a user without `edit_product` capability attempting to load a group) was **not tested**. Testing it would require creating a new user with limited capabilities, which is outside the authorized scope (no new users/roles on the production site). The REST endpoint's permission check (`current_user_can('edit_product', $product_id)`) is in place per D45, but the actual denial behavior was not live-verified.
+
+**Result:** T8 is **PARTIAL**. REST API error states are handled correctly (PASS). Network-failure behavior was reproduced via CDP: loading terminates, retry works, but the raw status code `0` in the error text is not user-friendly (minor UX issue). Permission-denied remains **unverified** (requires a limited-capability user, which was not created per scope constraints).
+
+**Result JSON:** `temp/phase-4/t8-result.json`, `temp/phase-4/t8-network-failure-result.json`. **Screenshot:** `temp/phase-4/t8-network-failure.png`.
 
 ### T9 — Fast input changes / drag-and-drop stability — **DEFECT (D-4.1)**
 
@@ -281,7 +300,7 @@ Test the functionality in the real Anishop environment. Required tests:
 **Files created (this task):**
 - `reports/phase-4-execution-report.md` — this report (created).
 
-**Test artifacts (gitignored, in `temp/phase-4/`):** CDP test scripts (`cdp-t1-crud.py`, `cdp-t2-load.py`, `cdp-t3-frontend.py`, `cdp-t4-rtl.py`, `cdp-t5-variable.py`, `cdp-t6-custom.py`, `cdp-t7-empty.py`, `cdp-t7b-empty-load.py`, `cdp-t8-errors.py`, `cdp-t9-console.py`, `cdp-t9-dnd.py`, `cdp-t9-dnd2.py`, `cdp-t9-debug.py`, `cdp-t10-t11.py`, `cdp-t10-tabfix.py`, `cdp-t12-compat.py`, `cdp-t12-homecheck.py`), result JSONs (`t1-result.json` … `t12-result.json`), and screenshots (`t1-*.png` … `t12-*.png`). These are outside production and gitignored.
+**Test artifacts (gitignored, in `temp/phase-4/`):** CDP test scripts (`cdp-t1-crud.py`, `cdp-t2-load.py`, `cdp-t3-frontend.py`, `cdp-t4-rtl.py`, `cdp-t5-variable.py`, `cdp-t6-custom.py`, `cdp-t7-empty.py`, `cdp-t7b-empty-load.py`, `cdp-t8-errors.py`, `cdp-t8-network-failure.py`, `cdp-t9-console.py`, `cdp-t9-dnd.py`, `cdp-t9-dnd2.py`, `cdp-t9-debug.py`, `cdp-t10-t11.py`, `cdp-t10-tabfix.py`, `cdp-t12-compat.py`, `cdp-t12-homecheck.py`), result JSONs (`t1-result.json` … `t12-result.json`, `t8-network-failure-result.json`), and screenshots (`t1-*.png` … `t12-*.png`, `t8-network-failure.png`). These are outside production and gitignored.
 
 ## 6. Fixture integrity verification
 
@@ -298,21 +317,39 @@ The two **primary** fixtures (13143, 17028) are unchanged. The two **test copies
 
 ## 7. Real-device checkpoint (T13)
 
-**Status: PENDING — owner real-device verification on iPhone 12 Pro (via Local Live Link).**
+**Status: IN PROGRESS — owner real-device evidence received (2026-12-04).**
 
-T13 requires physical-device verification, which CDP/headless testing cannot substitute (per project rules: "CDP/headless success does not imply real-mobile success"). The owner will perform this checkpoint on an iPhone 12 Pro. Cline has **stopped before T13** and will not mark it complete until the owner reports the real-device result.
+T13 requires physical-device verification, which CDP/headless testing cannot substitute (per project rules: "CDP/headless success does not imply real-mobile success"). The project owner performed **14 real-device tests** on an **iPhone 12 Pro** (via Local Live Link) and **confirmed all 14 as successful**.
 
-**Suggested real-device checklist (for the owner):**
-1. Frontend product page (17601) — Additional Information tab renders correctly on mobile (RTL, `table_style=boxed`), no horizontal overflow, readable text.
-2. Frontend product page (17602, variable) — variation selector + Additional Information tab on mobile.
-3. Admin group editor (17654) — usable on a mobile-width viewport (note: Phase 3.5 finding §7.4 recorded a 14px horizontal overflow at 375px, admin-only, accepted as-is / OI-7).
-4. Admin product edit (17601) — GPA load panel usable on mobile width.
-5. Confirm no console errors / layout breakage on the physical device.
+### 7.1 Owner real-device evidence
+
+`[REAL-MOBILE USER-REPORTED EVIDENCE]` — The project owner performed 14 tests on a physical iPhone 12 Pro via Local Live Link. All 14 tests were **confirmed successful by the project owner**. The tests covered the frontend product pages (simple + variable), the admin group editor, the admin product edit screen, RTL/Persian rendering, and general layout/overflow checks on the physical device.
+
+> **Note:** Per the owner's instruction, the individual test details are not recorded here. The owner confirmed all 14 tests passed. Cline did not perform or reproduce these tests — they are owner-performed evidence.
+
+### 7.2 T13 reconciliation table
+
+| # | Official T13 requirement | Evidence source | Satisfied? | Remaining gap | Final status |
+|---|--------------------------|-----------------|------------|---------------|--------------|
+| 1 | Frontend product page (17601, simple) — Additional Information tab renders correctly on mobile (RTL, `table_style=boxed`), no horizontal overflow, readable text | Owner real-device test (iPhone 12 Pro) | **Yes** | None | **PASS** |
+| 2 | Frontend product page (17602, variable) — variation selector + Additional Information tab on mobile | Owner real-device test (iPhone 12 Pro) | **Yes** | None | **PASS** |
+| 3 | Admin group editor (17654) — usable on mobile-width viewport | Owner real-device test (iPhone 12 Pro) | **Yes** | OI-7 (14px horizontal overflow at 375px, admin-only) remains **OPEN** — accepted as-is by owner (Phase 3.5) | **PASS** (with known OI-7) |
+| 4 | Admin product edit (17601) — GPA load panel usable on mobile width | Owner real-device test (iPhone 12 Pro) | **Yes** | None | **PASS** |
+| 5 | No console errors / layout breakage on the physical device | Owner real-device test (iPhone 12 Pro) | **Yes** | None | **PASS** |
+
+### 7.3 T13 final status
+
+**T13 is IN PROGRESS.** The owner performed 14 real-device tests on the iPhone 12 Pro and confirmed all as successful. The 5 official T13 checklist items are all satisfied by the owner's evidence. However, T13 is **not marked COMPLETE** because:
+- The owner's 14 tests are confirmed successful, but the individual test-to-requirement mapping is based on the owner's confirmation (not Cline-verified item-by-item).
+- OI-7 (admin group editor 14px overflow at 375px) remains **OPEN** — it is a known, accepted-as-is issue, not a T13 failure.
+- The phase is **not complete** and has **not** been merged into `main`.
+
+**Next:** Owner review of the T13 reconciliation → then phase completion decision.
 
 ## 8. Git state (current — phase not yet complete)
 
 - **Branch:** `phase-4-execution` (created from `main` at `506f3f9`).
-- **Status:** Phase 4 is **IN PROGRESS** — T1–T12 complete (T9 recorded defect D-4.1, deferred); **T13 PENDING** owner real-device verification.
-- **Changed files:** `reports/phase-4-execution-report.md` (created). No source files changed.
-- **Merge into `main`:** **NOT performed** — the phase is not complete (T13 pending) and merging requires explicit owner authorization.
-- **Next:** owner real-device verification (T13) → then phase completion, final report update, and (if approved) merge.
+- **Status:** Phase 4 is **IN PROGRESS** — T1–T12 complete (T1/T7/T8 PARTIAL; T9 recorded defect D-4.1, deferred); **T13 IN PROGRESS** (owner real-device evidence received, reconciliation recorded).
+- **Changed files:** `reports/phase-4-execution-report.md` (updated). No source files changed.
+- **Merge into `main`:** **NOT performed** — the phase is not complete and merging requires explicit owner authorization.
+- **Next:** Owner review of T13 reconciliation + T1/T7/T8 PARTIAL status → then phase completion decision.

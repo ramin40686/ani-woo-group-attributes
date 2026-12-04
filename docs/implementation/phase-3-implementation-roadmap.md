@@ -959,11 +959,11 @@ approval gates are:
 > remaining G4 step is the owner's approval of the 3.4 result. All other gates follow the
 > standard scope-then-result pattern.
 >
-> **G5 status (2026-12-03):** Phase 3.5 work is complete (sections A–F; final report
+> **G5 status (2026-12-03, updated 2026-12-04):** Phase 3.5 work is complete (sections A–F; final report
 > `reports/2026-12-02-phase-3-5-module-finalization.md`). Finding §7.4 was accepted as-is
-> by the owner and tracked as OI-7. G5 result approval — and the merge of
-> `phase-3-5-module-finalization` into `main` — is **pending owner review and explicit
-> authorization**. Phase 4 has not started.
+> by the owner and tracked as OI-7. G5 result approval was granted and `phase-3-5-module-finalization`
+> was **merged into `main`** (2026-12-01, merge commit `0f8675a`). **Phase 4 has started** and remains
+> **IN PROGRESS** (branch `phase-4-execution`; T1–T12 complete, T13 IN PROGRESS).
 
 
 ---

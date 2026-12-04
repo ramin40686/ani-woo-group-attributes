@@ -95,19 +95,6 @@
 		li.appendChild( input );
 		li.appendChild( remove );
 
-		li.addEventListener( 'dragstart', function ( e ) {
-			dragged = li;
-			if ( e.dataTransfer ) {
-				e.dataTransfer.effectAllowed = 'move';
-			}
-			li.classList.add( 'ani-gpa-attribute--dragging' );
-		} );
-
-		li.addEventListener( 'dragend', function () {
-			li.classList.remove( 'ani-gpa-attribute--dragging' );
-			dragged = null;
-		} );
-
 		return li;
 	}
 
@@ -158,6 +145,44 @@
 	} );
 
 	// Drag-and-drop reordering (live reorder on dragover).
+	// Use event delegation for dragstart/dragend so that both server-rendered
+	// and picker-added items are handled uniformly (D-4.1 fix).
+	container.addEventListener( 'dragstart', function ( e ) {
+		var target = e.target;
+		var li = null;
+		while ( target && target !== container ) {
+			if ( target.classList && target.classList.contains( 'ani-gpa-attribute' ) ) {
+				li = target;
+				break;
+			}
+			target = target.parentNode;
+		}
+		if ( ! li ) {
+			return;
+		}
+		dragged = li;
+		if ( e.dataTransfer ) {
+			e.dataTransfer.effectAllowed = 'move';
+		}
+		li.classList.add( 'ani-gpa-attribute--dragging' );
+	} );
+
+	container.addEventListener( 'dragend', function ( e ) {
+		var target = e.target;
+		var li = null;
+		while ( target && target !== container ) {
+			if ( target.classList && target.classList.contains( 'ani-gpa-attribute' ) ) {
+				li = target;
+				break;
+			}
+			target = target.parentNode;
+		}
+		if ( li ) {
+			li.classList.remove( 'ani-gpa-attribute--dragging' );
+		}
+		dragged = null;
+	} );
+
 	function getDragAfterElement( y ) {
 		var elements = Array.prototype.slice.call(
 			container.querySelectorAll( '.ani-gpa-attribute:not(.ani-gpa-attribute--dragging)' )

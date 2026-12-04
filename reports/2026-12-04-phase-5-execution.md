@@ -1,14 +1,16 @@
-# Phase 5 — Execution Report (Task 1: Final Code Audit · Task 2: Security and Compatibility Verification)
+# Phase 5 — Execution Report (Task 1: Final Code Audit · Task 2: Security and Compatibility Verification · Task 3: Documentation and Rollback Preparation)
 
-**Status:** Task 1 **COMPLETE** (owner-accepted) · Task 2 **COMPLETE** — Tasks 3, 4 **NOT STARTED**
-**Report created:** 2026-12-04 (Task 1) · **Task 2 completed:** 2026-12-04
+**Status:** Task 1 **COMPLETE** (owner-accepted) · Task 2 **COMPLETE** · Task 3 **COMPLETE** — Task 4 **NOT STARTED**
+**Report created:** 2026-12-04 (Task 1) · **Task 2 completed:** 2026-12-04 · **Task 3 completed:** 2026-12-05
 **Branch:** `phase-5-execution` (created from `main` at `451dd33`)
 **Base SHA:** `451dd33fd1a8488a860a519d50714f0b56ff83e8` (= `origin/main` at phase start, verified via `git fetch`)
 
 > **Scope note:** Sections 1–6 cover **Task 1 (Final Code Audit)**; the **Task 2 —
-> Security and Compatibility Verification** section covers Task 2. The roadmap sections
+> Security and Compatibility Verification** section covers Task 2; the **Task 3 —
+> Documentation and Rollback Preparation** section covers Task 3. The roadmap sections
 > (Phase 5 replacement + Definition of Done update) were completed before the audit, as
-> instructed. Task 1 was owner-accepted before Task 2 began.
+> instructed. Task 1 was owner-accepted before Task 2 began; Task 3 was executed after Task 2
+> completed.
 
 ---
 
@@ -230,15 +232,140 @@ found, do not change application code."). No verified defect required a fix.
 - **OI-7** (14px group-editor horizontal overflow at 375px, admin-only) remains
   OPEN / ACCEPTED AS-IS — not a security or compatibility defect; out of Task 2 scope.
 
+## Task 3 — Documentation and Rollback Preparation (COMPLETE)
+
+**Completed:** 2026-12-05
+**Scope:** Documentation only. No PHP/JS/CSS or application code changes, no new features, no
+architecture changes, no production database or WordPress changes, and **no rollback executed**.
+
+### T3.1 Objective
+
+Complete the essential project documentation (installation, configuration, usage, known
+limitations) and prepare safe, practical rollback instructions, accurately reflecting the
+implementation that exists in the repository (no planned or hypothetical functionality
+documented as implemented).
+
+### T3.2 Documentation review (what existed before Task 3)
+
+The following existing documents were inspected before creating anything new:
+
+| Document | Coverage | Assessment |
+|----------|----------|------------|
+| `README.md` | Repository overview, Git workflow, status | **Stale** — the Status section claimed Phase 2B/3 "NOT STARTED" and the architecture "not yet implemented"; both were outdated. |
+| `docs/PROJECT-ROADMAP.md` | Phases, required functionality, Definition of Done | Accurate (Phase 5 IN PROGRESS). No change needed. |
+| `docs/architecture/phase-2a-architecture-specification.md` | Design rationale, data model, contracts, compatibility (§15) | Design-level; not operational. Referenced, not duplicated. |
+| `docs/implementation/phase-3-implementation-roadmap.md` | Implementation plan, open items OI-1…OI-8 (§9.2) | Planning-level; open items tracked here. Referenced, not duplicated. |
+| `docs/testing/test-fixtures.md` | Test fixture registry, restoration instructions | Test-data registry; referenced for DB restoration. |
+| `reports/phase-4-execution-report.md` | Phase 4 test results, T1/T7/T8 PARTIAL, D-4.1 | Source of the accepted-limitation facts. |
+| `reports/2026-12-02-phase-3-5-module-finalization.md` | OI-7 finding (§7.4) | Source of the OI-7 fact. |
+
+**Gap identified:** no document covered **installation/deployment, environment/dependencies,
+operational configuration, day-to-day usage, or rollback**. These are essential operational
+topics genuinely missing from the repository, so a new document was created.
+
+### T3.3 Files created
+
+| File | Why it was necessary |
+|------|----------------------|
+| `docs/implementation/gpa-operations-and-rollback.md` | **New.** The single operational reference: installation & deployment (§2), environment & dependencies (§3), configuration & settings (§4), usage — groups, loading, native attributes (§5), operational constraints & known limitations (§6), and rollback (§7). No existing document covered these operational topics. |
+
+### T3.4 Files updated
+
+| File | Change |
+|------|--------|
+| `README.md` | Status section corrected (Phases 0–4 complete, Phase 5 IN PROGRESS; architecture now "implemented"); repository-layout `docs/` row expanded; pointer to the new operations document added. |
+| `reports/2026-12-04-phase-5-execution.md` | This report — header status updated; this Task 3 section added; §7/§8/§9 updated. |
+
+### T3.5 Documentation coverage (new operations document)
+
+| Required topic | Covered in |
+|----------------|-----------|
+| Installation and deployment requirements | §2 (file inventory, deployment model, deploy steps, post-deploy verification) |
+| Required environment and dependencies | §3 (verified versions; no new plugins/frameworks; no Blocksy Pro) |
+| GPA configuration and available settings | §4 (`table_style` default/minimal/boxed; storage; behavior) |
+| Creating and managing attribute groups | §5.1 |
+| Loading groups into WooCommerce products | §5.2 |
+| How native WooCommerce product attributes are used | §5.3 |
+| Operational constraints and known limitations | §6 |
+| Rollback instructions | §7 |
+
+### T3.6 Known limitations documented
+
+Documented in §6.1 of the new operations document (cross-referenced to the implementation
+roadmap §9.2 and the Phase 4 report), **as accepted limitations, not as fixed**:
+
+- **OI-7** — group editor 14px horizontal overflow at 375×812 (admin-only); OPEN / accepted
+  as-is; **not fixed, not resolved**.
+- **T1** — PARTIAL (CRUD/selection/save/persistence PASS; D-4.1 resolved, commit `39a2e92`;
+  remaining scenarios not separately re-verified).
+- **T7** — PARTIAL (empty-group load PASS; no-groups state and zero-attribute product untested).
+- **T8** — PARTIAL (REST error states PASS; network-failure reproduced with a raw status `0` in
+  the error text — minor UX issue; permission-denied untested).
+- **O-1** — `isNew` localized key unused (accepted observation).
+
+### T3.7 Rollback procedure and safety boundaries
+
+Documented in §7 of the new operations document:
+
+- **§7.0** — Code rollback vs. database restoration (clearly separated; a Git rollback does NOT
+  reverse database changes).
+- **§7.1** — Identifying the deployed GPA version and Git commit (no version constant; version =
+  the commit whose snapshot matches the live theme; `main` = last owner-approved state).
+- **§7.2** — Restoring the previous known-good version (full-theme restore from the snapshot,
+  recommended; module-scoped restore, alternative).
+- **§7.3** — Handling uncommitted changes safely (workspace `git stash`; live-theme backup).
+- **§7.4** — Verifying the restored state (file-level diff, `php -l`, runtime, theme active,
+  caches).
+- **§7.5** — Safe recovery if deployment/restoration fails (backup is the recovery point;
+  secondary recovery; Local site-level backup).
+- **§7.6** — Restoring database state (separate from code rollback).
+- **§7.7** — Rollback safety boundaries (owner authorization, always back up, no `rsync --delete`
+  on unbacked paths, verify after every step).
+
+### T3.8 Validation performed (documentation-focused)
+
+| # | Check | Method | Result |
+|---|-------|--------|--------|
+| V1 | Internal links and referenced file paths | Verified every referenced path exists (`docs/architecture/…`, `docs/implementation/…`, `docs/testing/test-fixtures.md`, `reports/phase-4-execution-report.md`, `snapshots/blocksy-child/`, `.clinerules/decisions.md`) | PASS |
+| V2 | Module file inventory accuracy | Compared §2.1 inventory against the live theme + snapshot (`ls`, `diff -rq`) | PASS — all 8 module files + `functions.php` line + language files present and in sync |
+| V3 | Git commands technically correct | Reviewed `git archive` / `tar -x` / `diff -rq` / `rsync -a --delete` / `git stash` / `git log -- <paths>` against this repository's layout (snapshot at `snapshots/blocksy-child/`) | PASS — commands valid for this repo |
+| V4 | Commit SHAs referenced are real | `git rev-parse` / `git log` for `1e81bd7`, `451dd33`, `39a2e92` | PASS — all exist |
+| V5 | No contradiction with approved decisions | Cross-checked D15, D19, D20/D21, D28–D34, D36, D37, D41, D46 against the document | PASS — consistent |
+| V6 | No secrets / sensitive data added | Reviewed the new + updated files for credentials, tokens, nonces, passwords | PASS — none |
+| V7 | No application-code changes | `git status` / `git diff --stat` — only `README.md`, the new operations doc, and this report changed | PASS |
+| V8 | Accepted limitations not presented as fixed | Reviewed §6.1 wording | PASS — each marked OPEN / PARTIAL / accepted, not resolved |
+
+**Documentation work vs. runtime verification:** Task 3 is **documentation only**. No
+deployment was performed and **no rollback was executed or tested**. The rollback procedure in
+§7 is a **reference** (verified for technical correctness against the repository layout, V3/V4)
+but has **not** been run against the live site. The environment versions in §3 are carried from
+the previously LIVE-VERIFIED values (Phases 3.5/4/5), not re-measured in Task 3.
+
+### T3.9 Remaining documentation gaps
+
+- **Test-fixture registry staleness:** `docs/testing/test-fixtures.md` §5 ("Test groups") still
+  reads "none yet" although test groups 17654/17661 exist (created in Phases 3.2/3.3). This was
+  explicitly left unchanged in Phase 3.5 (the owner may authorize a registry refresh separately)
+  and is **out of Task 3 scope** (it is a test-data registry, not operational documentation).
+- **Memory bank (`.clinerules/memory-bank.md`):** the "Current State" section is an
+  AI-assistant state file, not project documentation for maintainers; it was not updated in
+  Task 3.
+- **No per-release changelog:** the module has no version constant or changelog; version
+  identification is via Git commit (documented in §7.1). A changelog would be a future
+  enhancement, not an essential gap.
+
 ## 7. Tasks 2–4 status
 
 **Task 2 (Security and Compatibility Verification) is COMPLETE** (see the Task 2 section
-above). **Tasks 3 (Documentation and Rollback Preparation) and 4 (Final Implementation
-Report) have NOT been started** — they await the owner's review of Task 2.
+above). **Task 3 (Documentation and Rollback Preparation) is COMPLETE** (see the Task 3 section
+above). **Task 4 (Final Implementation Report) has NOT been started** — it awaits the owner's
+review of Task 3.
 
 ## 8. Git state
 
 - **Branch:** `phase-5-execution` (created from `main` at `451dd33`).
+- **Task commits:** Task 1 code `1e81bd7` + report `e896209` · Task 2 report `b61f58f` ·
+  Task 3 (this commit — new operations doc + README + this report).
 - **`main`:** unchanged (no merge performed).
 - **Working tree:** clean after commit (verified).
 
@@ -251,6 +378,8 @@ Report) have NOT been started** — they await the owner's review of Task 2.
 - `snapshots/blocksy-child/inc/ani-group-product-attributes/product.php` (REST arg `type` + comment)
 - Live theme: same 3 module files (source of the snapshot mirror)
 - `reports/2026-12-04-phase-5-execution.md` (this report, created)
+- **Task 3:** `docs/implementation/gpa-operations-and-rollback.md` (new — operations & rollback
+  reference) · `README.md` (status corrected + operations pointer) · this report (Task 3 section)
 
 **Verified (Task 1):**
 - F-1 root cause + fix (C2, C3, C4 — runtime, WP 7.1.5)
@@ -266,14 +395,30 @@ Report) have NOT been started** — they await the owner's review of Task 2.
 - PHP + JS syntax of changed files (S8–S9); live theme byte-identical to snapshot (S10)
 - Compatibility: no new dependencies / APIs / version-sensitive behavior (C1–C4)
 
+**Verified (Task 3):**
+- Internal links and referenced file paths exist (V1)
+- Module file inventory accurate against live theme + snapshot (V2)
+- Git commands technically correct for this repository's layout (V3)
+- Referenced commit SHAs are real (V4)
+- No contradiction with approved decisions D15/D19/D20/D21/D28–D34/D36/D37/D41/D46 (V5)
+- No secrets / sensitive data added (V6)
+- No application-code changes — only `README.md`, the new operations doc, and this report (V7)
+- Accepted limitations documented as OPEN / PARTIAL / accepted, not as fixed (V8)
+
 **Not verified (out of scope / previously verified):**
 - Browser-level Load flow re-test (covered by Phase 4 T2; internal dispatch C4 covers the changed path)
 - Browser-level re-test of the D-4.1 drag-and-drop fix (owner-verified in Phase 4 T9, Tests A/B/C PASS; the security-relevant no-injection property is static, verified in Task 2 S1–S4)
 - REST endpoint runtime re-test (F-1 fix behavior verified in Task 1 C2–C4 against the same live code, Task 2 S10)
 - Real-device behavior (covered by Phase 4 T13, owner-performed; no change since affects mobile rendering)
+- **Task 3: no deployment was performed and no rollback was executed or tested** — Task 3 is
+  documentation only. The rollback procedure is a reference verified for technical correctness
+  against the repository layout (V3/V4), not run against the live site. Environment versions in
+  the operations doc are carried from previously LIVE-VERIFIED values, not re-measured.
 
 **Risks & open questions:**
+- **Task 3: none introduced.** Documentation only; no application code, no production data, no
+  live WordPress change, no rollback executed.
 - **Task 2: none introduced.** No actionable security or compatibility defects found; no application code changed.
 - Task 1: the REST arg change is behavior-neutral for all valid requests (route regex already constrains `id` to digits); the only behavioral delta is that a non-numeric `id` — unreachable via the route regex — would now return 400 `rest_invalid_param` instead of 404 `ani_gpa_group_not_found`.
 - O-1 (`isNew` unused localized key) remains as a documented, accepted observation.
-- OI-7 (14px group-editor overflow at 375px) remains OPEN / ACCEPTED AS-IS (not a security/compatibility defect; not in Task 1/2 scope; not touched).
+- OI-7 (14px group-editor overflow at 375px) remains OPEN / ACCEPTED AS-IS (not a security/compatibility defect; not in Task 1/2/3 scope; not touched).

@@ -1,16 +1,17 @@
-# Phase 5 — Execution Report (Task 1: Final Code Audit · Task 2: Security and Compatibility Verification · Task 3: Documentation and Rollback Preparation)
+# Phase 5 — Execution Report (Task 1: Final Code Audit · Task 2: Security and Compatibility Verification · Task 3: Documentation and Rollback Preparation · Task 4: Final Implementation Report)
 
-**Status:** Task 1 **COMPLETE** (owner-accepted) · Task 2 **COMPLETE** · Task 3 **COMPLETE** — Task 4 **NOT STARTED**
-**Report created:** 2026-12-04 (Task 1) · **Task 2 completed:** 2026-12-04 · **Task 3 completed:** 2026-12-05
+**Status:** Task 1 **COMPLETE** (owner-accepted) · Task 2 **COMPLETE** · Task 3 **COMPLETE** · Task 4 **COMPLETE** (2026-12-05) — **Phase 5 awaits owner review and acceptance**
+**Report created:** 2026-12-04 (Task 1) · **Task 2 completed:** 2026-12-04 · **Task 3 completed:** 2026-12-05 · **Task 4 completed:** 2026-12-05
 **Branch:** `phase-5-execution` (created from `main` at `451dd33`)
 **Base SHA:** `451dd33fd1a8488a860a519d50714f0b56ff83e8` (= `origin/main` at phase start, verified via `git fetch`)
 
 > **Scope note:** Sections 1–6 cover **Task 1 (Final Code Audit)**; the **Task 2 —
 > Security and Compatibility Verification** section covers Task 2; the **Task 3 —
-> Documentation and Rollback Preparation** section covers Task 3. The roadmap sections
-> (Phase 5 replacement + Definition of Done update) were completed before the audit, as
-> instructed. Task 1 was owner-accepted before Task 2 began; Task 3 was executed after Task 2
-> completed.
+> Documentation and Rollback Preparation** section covers Task 3; the **Task 4 —
+> Final Implementation Report** section covers Task 4 (the final, consolidated report).
+> The roadmap sections (Phase 5 replacement + Definition of Done update) were completed
+> before the audit, as instructed. Task 1 was owner-accepted before Task 2 began; Task 3 was
+> executed after Task 2 completed; Task 4 was executed after Task 3 completed.
 
 ---
 
@@ -354,20 +355,286 @@ the previously LIVE-VERIFIED values (Phases 3.5/4/5), not re-measured in Task 3.
   identification is via Git commit (documented in §7.1). A changelog would be a future
   enhancement, not an essential gap.
 
+## Task 4 — Final Implementation Report (COMPLETE)
+
+**Completed:** 2026-12-05
+**Scope:** Reporting and final documentation consolidation only. No PHP/JS/CSS or
+application-code changes, no new features or refactoring, no live WordPress or database
+changes, no deployment or rollback executed, no merge into `main`.
+
+### T4.1 Project implementation summary
+
+**What GPA is.** GPA (Group Product Attributes) is a reusable **Global WooCommerce
+Attribute Template Manager** implemented as a module of the `blocksy-child` theme (not a
+standalone plugin) for the Anishop store (Persian, RTL). A GPA group is a template of
+ordered **Global Attribute definitions** (WooCommerce `pa_{slug}` taxonomies). Loading a
+group inserts those definitions into a product's **native** WooCommerce attribute
+collection; the product's native attribute data (`_product_attributes`) is the **single
+source of truth**; and **all** product attributes (GPA-loaded, manual Global, and Custom)
+render through the **standard WooCommerce/Blocksy Additional Information tab**. GPA writes
+no GPA-specific product metadata and performs no separate frontend rendering.
+
+**Architecture (approved in Phase 2A.3 — decisions D28–D39):**
+
+- CPT `ani_gpa_group` (group templates) + group meta `_ani_gpa_group_attributes` (ordered
+  `pa_{slug}` references).
+- Settings: Theme Mod `anishop_gpa_settings` (`table_style`: `default` / `minimal` /
+  `boxed`), single sanitizer, versioned schema (D39).
+- Load inserts native attribute rows via the native `woocommerce_add_attribute` flow; the
+  native save lifecycle is the sole writer of product attributes (D29).
+- No persistent group assignment, no provenance, no GPA product metadata (D30).
+- Native rendering only — no separate GPA table, no group headings, no frontend JavaScript
+  (D33).
+- Uniform CSS-only table styling applied to all attributes regardless of source (D34, D42).
+
+**Important approved decisions (selection):** D28–D34 (native-template model), D36 (View
+Attribute button deferred / out of scope), D37 (UI-only "create group" toggle), D38 (GPA
+controls inside Product Data → Attributes), D40 (no group-category taxonomy), D41 (only
+Published groups loadable), D42 (CSS-only presentation, three styles), D43 (submenu under
+WooCommerce Products, immediately after Attributes, label **گروه ویژگی‌های آنی**), D45
+(required `product_id` query parameter, validated before the capability check), D46
+(`table_style` setting on the GPA admin page; Anishop Customizer preserved as a navigation
+guide). Full record: `.clinerules/decisions.md`.
+
+**Implementation history (Phases 3–5):**
+
+| Phase | Scope | Status | Branch (tip) |
+|-------|-------|--------|--------------|
+| 3.1 | Module foundation (CPT, admin menu, config) | COMPLETE — owner-approved | `feat/phase-3-1-module-foundation` (`b8c70fd`) |
+| 3.2 | Group editor (picker, drag-and-drop, save) | COMPLETE — owner-approved | `feat/phase-3-2-group-editor` (`1bd190d`) |
+| 3.3 | Product Data → Attributes integration / Load | COMPLETE — owner-accepted | `feat/phase-3-3-product-load` (`e89efc4`) |
+| 3.4 | Frontend uniform table styles (CSS-only) | COMPLETE — owner-accepted (2026-12-01) | `fix/phase-3-4-boxed-row-cards` (`3498fe1`) |
+| 3.5 | i18n, asset finalization, integration & regression | COMPLETE (2026-12-03) | `phase-3-5-module-finalization` (`fbc2080`) |
+| — | Persian admin translations | COMPLETE | `fix/persian-admin-translations` (`b512ede`) |
+| 4 | Integration and testing (real Anishop environment) | COMPLETE (2026-12-04) with owner-approved exceptions | `phase-4-execution` (`5a3c2bf`) |
+| 5 | Final audit and project finalization | Tasks 1–4 COMPLETE (2026-12-05) — awaiting owner review | `phase-5-execution` |
+
+**Merge commits into `main` (all owner-authorized):**
+
+| Merge commit | Merged branch | Date |
+|--------------|---------------|------|
+| `0f8675ab516f73e566a7de7e9a07cb22c2076ad1` | `fix/phase-3-4-boxed-row-cards` (Phase 3.1–3.4 + earlier documentation branches) | 2026-12-01 |
+| `8b1c10452acf058916969b345360d7a2802dccd7` | `fix/persian-admin-translations` | 2026-12-02 |
+| `506f3f985e0099a842643962e46d163e1bd1198b` | `phase-3-5-module-finalization` (Phase 3.5) | 2026-12-03 |
+| `451dd33fd1a8488a860a519d50714f0b56ff83e8` | `phase-4-execution` (Phase 4) | 2026-12-04 |
+
+> **Note:** the Phase 3.5 and Phase 4 reports state "not merged into `main`" — that was
+> accurate at the time each report was written. Both branches were subsequently merged into
+> `main` with owner authorization (merge commits above); the git history is the
+> authoritative record.
+
+### T4.2 Verification summary
+
+**Checks performed in Phase 3.5 (2026-12-03 — `reports/2026-12-02-phase-3-5-module-finalization.md`):**
+
+- **Section A — i18n finalization (A1–A8):** JS i18n mechanism for the remove label,
+  Persian runtime resolution, theme-wide POT (286 msgids), all 87 GPA msgids translated,
+  `.mo`/`.po` in sync.
+- **Section B — asset finalization (B1–B9 static + CDP runtime):** conditional loading per
+  screen, `filemtime` versioning, no frontend JavaScript, no duplicate handles.
+- **Section C — E2E on both fixtures (17601 simple, 17602 variable):** load → native value
+  selection → save → reopen → no-duplicate reload; frontend Additional Information tab in
+  all 3 styles.
+- **Section D — security and code review (D1–D21 static + 9 REST runtime tests):** nonces,
+  capabilities, sanitization, escaping, safe unserialization, no raw SQL/eval/innerHTML,
+  superglobal handling, `php -l`, `node --check`.
+- **Section E — regression and compatibility:** all 14 existing child-theme modules
+  runtime-verified (0 console errors on every screen); D43 menu placement confirmed (GPA
+  immediately after Attributes); environment versions LIVE-VERIFIED (WP 7.1.5, Woo 11.3.1,
+  Blocksy 2.1.62, persian-woocommerce 10.0.7, PHP 8.3.36); no Blocksy Pro dependency; no
+  new plugins/frameworks.
+- **Section F — RTL and responsive (390×844 + 375×812, 4 GPA interfaces, 3 frontend
+  styles):** all PASS except the §7.4 finding (→ OI-7, accepted as-is).
+
+**Checks performed in Phase 4 (2026-12-04 — `reports/phase-4-execution-report.md`):**
+
+- **PASS:** T2 (load one/multiple groups, duplicate handling, native value selection,
+  native reorder) · T3 (frontend Additional Information tab, desktop + mobile viewports) ·
+  T4 (RTL/Persian, all UI surfaces) · T5 (variable products, variation linkage) · T6
+  (custom attributes, uniform presentation) · T10 (keyboard navigation) · T11
+  (performance: page weight, query count, asset loading, 0 console errors) · T12 (module
+  compatibility, no regression).
+- **T9:** defect D-4.1 found (drag-and-drop no-op for server-rendered items) and
+  **resolved** (commit `39a2e928238b46a53ba5744a925c808c32f5a7e6`); fast input PASS.
+- **PARTIAL (owner-approved exceptions):** T1 (CRUD/selection/save/persistence PASS;
+  remaining scenarios not separately re-verified after the D-4.1 fix) · T7 (empty-group
+  load PASS; no-groups state and zero-attribute product untested) · T8 (REST error states
+  PASS; network-failure reproduced — raw status `0` in error text, minor UX;
+  permission-denied untested).
+- **T13 — COMPLETE — OWNER ACCEPTED:** owner-performed 14 real-device tests on iPhone 12
+  Pro (Local Live Link), all confirmed successful.
+- Fixture integrity verified after all testing (13143/17028 intact; 17601/17602 intact).
+
+**Checks performed in Phase 5 (this branch):**
+
+- **Task 1 (Final Code Audit, 2026-12-04):** full source read of all 8 module files;
+  F-1 (Load REST `id` arg missing the `type` keyword — fixed with `'type' => 'integer'`,
+  runtime-verified before/after via internal REST dispatch: 0 `_doing_it_wrong` triggers,
+  4-case end-to-end dispatch) and F-2 (stale Phase 3.1 comments — corrected) found and
+  fixed (commit `1e81bd7e25bcb850d6bdc8709289748443b1c19c`); no unused code (except the
+  accepted O-1 `isNew` observation); no measurable performance bottlenecks; C1–C6 checks
+  PASS (PHP syntax, REST validation path, snapshot byte-identical, change-set review).
+- **Task 2 (Security and Compatibility Verification, 2026-12-04):** reviewed the complete
+  set of code changes since the Phase 3.5 audit (D-4.1 JS, F-1, F-2); S1–S10 security
+  checks PASS (no XSS/injection surface, no global leak, permission callback +
+  `product_id` validation intact, F-1 strengthens validation); C1–C4 compatibility checks
+  PASS (no new dependencies/APIs/version-sensitive behavior); **0 findings at any
+  severity; no code changes made**.
+- **Task 3 (Documentation and Rollback Preparation, 2026-12-05):** created
+  `docs/implementation/gpa-operations-and-rollback.md` (installation/deployment,
+  environment/dependencies, configuration, usage, known limitations, rollback); corrected
+  the stale `README.md` status; V1–V8 validation PASS (links/paths, file inventory,
+  Git-command correctness, real SHAs, decision consistency, no secrets, no app-code
+  changes, limitations not presented as fixed). **No deployment performed; no rollback
+  executed or tested.**
+
+**Earlier verification reused as evidence (not repeated in Phase 5):**
+
+- Phase 3.5 Section D security matrix (D1–D21 + 9 REST runtime tests) — valid for the
+  unchanged code paths (`admin.php` and `styles.php` unchanged since; Task 2 S10 confirmed
+  the live theme byte-identical to the snapshot).
+- Phase 3.5 Section E compatibility matrix — no change since introduces a new dependency,
+  API, or version-sensitive behavior.
+- Phase 4 T2 browser Load flow — the only functional change since (F-1 REST arg schema)
+  was verified via internal dispatch (Task 1 C2–C4), which exercises the exact
+  validation → permission → callback path.
+- Phase 4 T9 D-4.1 owner verification (Tests A/B/C) — the security-relevant no-injection
+  property of the fix is static and was re-verified in Task 2 (S1–S4).
+- Phase 4 T13 real-device results — no change since affects mobile rendering.
+
+**Owner-performed manual tests (not independently reproduced by Cline):**
+
+- Phase 3.4 acceptance (2026-12-01): visual review, real mobile testing, Persian
+  WooCommerce compatibility — all PASSED (owner-confirmed).
+- D-4.1 acceptance (2026-12-04): Tests A (existing), B (new), C (mixed) — all PASS
+  (owner-verified, real browser).
+- T13 (2026-12-04): 14 real-device tests on iPhone 12 Pro via Local Live Link — all
+  confirmed successful by the owner.
+
+**Checks not performed / not independently verified:**
+
+- Browser-level re-test of the Load flow or the D-4.1 drag-and-drop fix in Phase 5 (covered
+  by Phase 4 T2/T9 + Task 1 internal dispatch; re-running would repeat completed tests
+  without a concrete justification).
+- T1 remaining scenarios (not separately re-verified after the D-4.1 fix).
+- T7 no-groups empty state and zero-attribute product frontend state (untested in Phase 4).
+- T8 permission-denied scenario (requires a limited-capability user; not created per scope).
+- The rollback procedure in `docs/implementation/gpa-operations-and-rollback.md` §7 — a
+  reference verified for technical correctness against the repository layout (Task 3
+  V3/V4), **not executed** against the live site.
+- Environment versions in the operations document are carried from previously
+  LIVE-VERIFIED values (Phases 3.5/4/5), not re-measured in Task 3/4.
+
+### T4.3 Known limitations and accepted exceptions
+
+All of the following are **accepted, documented limitations** — not defects to be silently
+fixed and not presented as resolved. They are tracked in
+`docs/implementation/phase-3-implementation-roadmap.md` §9.2 and documented in
+`docs/implementation/gpa-operations-and-rollback.md` §6.
+
+| # | Limitation | Status |
+|---|-----------|--------|
+| **OI-7** | Group editor 14px horizontal overflow at 375×812 (admin-only; WordPress admin `#wpwrap` layout shift triggered by the GPA meta box; GPA content within bounds; no control clipped; root cause not conclusively identified) | **OPEN — accepted as-is** (owner, 2026-12-03); not fixed, not resolved |
+| **T1** | Admin group CRUD / ordering | **PARTIAL** (Phase 4) — CRUD/selection/save/persistence PASS; D-4.1 resolved (`39a2e92`); remaining scenarios not separately re-verified |
+| **T7** | Empty states | **PARTIAL** (Phase 4) — empty-group load PASS; no-groups state and zero-attribute product untested |
+| **T8** | Error states | **PARTIAL** (Phase 4) — REST error states PASS; network-failure reproduced (raw status `0` in error text — minor UX issue); permission-denied untested |
+| **O-1** | `isNew` localized key unused in JS | Accepted observation (no functional impact; not removed under the minimal-change rule) |
+| — | Test-fixture registry staleness: `docs/testing/test-fixtures.md` §5 ("Test groups") still reads "none yet" although test groups 17654/17661 exist | Documented gap (Task 3 §T3.9); a test-data registry, not operational documentation; a separately-authorized refresh |
+| — | No per-release changelog / version constant (version identified by Git commit, documented in the operations doc §7.1) | Documented gap (Task 3 §T3.9); future enhancement, not an essential gap |
+| — | Rollback procedure is a reference, not executed or tested | By design (Task 3 scope: documentation only; no rollback executed) |
+
+**Operational constraints** (documented, not limitations): only published groups loadable
+(D41); groups contain Global Attribute definitions only (D28); no catalog cleanup /
+delimiter normalization (D20/D21); `table_style` is a global setting; WooCommerce version
+sensitivity (re-verify after a WooCommerce upgrade — GPA depends on verified WC 11.3.1
+behavior).
+
+### T4.4 Final Git state
+
+Verified with Git commands after `git fetch` (2026-12-05):
+
+| Item | Value |
+|------|-------|
+| Branch | `phase-5-execution` (created from `main` at `451dd33`) |
+| Final commit | the Task 4 commit (this commit — final report consolidation + roadmap status update) |
+| Remote synchronization | `origin/phase-5-execution` = local HEAD (verified after push) |
+| Working tree | clean (verified after commit) |
+| `main` | **unchanged** at `451dd33fd1a8488a860a519d50714f0b56ff83e8` (no merge performed) |
+
+**Phase 5 commits (on `phase-5-execution`, in order):**
+
+| Commit | Description |
+|--------|-------------|
+| `51b74f5e6f783bd0d28b1be3356321dff0573a46` | docs(phase-5): replace Phase 5 section + update Definition of Done (items 9–10) |
+| `1e81bd7e25bcb850d6bdc8709289748443b1c19c` | fix(gpa): F-1 (REST `id` arg `type: integer`) + F-2 (stale comment corrections) — live theme + snapshot |
+| `e8962090b44ea733c9dfc71824a8a79dd45b4ddb` | docs(phase-5): Task 1 final code audit execution report |
+| `b61f58f015adb47ca0c914daa8faff7e184b50be` | docs(phase-5): Task 2 security and compatibility verification report |
+| `f9aa6bf59a744e9767f71c0928a4aa5e9caf2c5b` | docs(phase-5): Task 3 documentation and rollback preparation |
+| (this commit) | docs(phase-5): Task 4 final implementation report |
+
+**Implementation and merge milestones (in `main`):** Phase 3.1–3.4 merged `0f8675a`
+(2026-12-01) · Persian admin translations merged `8b1c104` (2026-12-02) · Phase 3.5 merged
+`506f3f9` (2026-12-03) · Phase 4 merged `451dd33` (2026-12-04) · D-4.1 fix `39a2e92`
+(integrated via `ba4c616` into `phase-4-execution` before the Phase 4 merge).
+
+### T4.5 Final assessment
+
+**Implementation completeness.** All mandatory functionality from
+`docs/PROJECT-ROADMAP.md` §1 is implemented: group management (admin submenu under
+Products, after Attributes, label **گروه ویژگی‌های آنی**), group editor with Global
+Attribute picker + drag-and-drop ordering, product-level group loading (Product Data →
+Attributes, UI-only toggle, duplicate skipping), the `table_style` setting
+(`default`/`minimal`/`boxed`, uniform CSS-only presentation), and the cross-cutting
+requirements (error handling, responsive, Persian RTL, minimal resource consumption).
+Group categories are out of scope by decision (D40); the "View Attribute" button is
+deferred (D36). Phase 5 Tasks 1–4 are complete; the only code changes in Phase 5 were the
+two verified findings F-1/F-2 (Task 1).
+
+**Security and compatibility.** The Phase 3.5 security matrix (D1–D21 + 9 REST runtime
+tests) and the Phase 5 Task 2 review (S1–S10 + C1–C4, covering every code change since
+that audit) found **no actionable security or compatibility defects**. The F-1 change
+strengthens REST arg validation. No new dependencies, plugins, frameworks, or Blocksy Pro
+runtime dependency were introduced. Compatibility with the live environment (WP 7.1.5,
+WooCommerce 11.3.1, Blocksy 2.1.62, persian-woocommerce 10.0.7, PHP 8.3.36) was
+LIVE-VERIFIED in Phase 3.5 and re-confirmed unchanged in Phase 5 Task 2 (C4).
+
+**Documentation readiness.** The module is documented for long-term maintenance:
+architecture specification (`docs/architecture/phase-2a-architecture-specification.md`),
+implementation roadmap with open-item tracking
+(`docs/implementation/phase-3-implementation-roadmap.md`), operations/configuration/usage/
+rollback reference (`docs/implementation/gpa-operations-and-rollback.md`), test-fixture
+registry (`docs/testing/test-fixtures.md`), per-task reports in `reports/`, and a
+corrected `README.md`. Known limitations are documented as accepted, not as fixed.
+Remaining documentation gaps are minor and documented (fixture-registry staleness, no
+changelog).
+
+**Remaining risks and limitations.** OI-7 (admin-only 14px overflow at 375px, accepted
+as-is); T1/T7/T8 PARTIAL verification (specific untested scenarios listed in §T4.3); O-1
+(unused `isNew` key, no functional impact); WooCommerce version sensitivity (re-verify
+after upgrades); the rollback procedure is a reference, not executed. None of these block
+owner review; all are documented and accepted or tracked.
+
+**Phase 5 status.** Tasks 1–4 are complete and documented. **Phase 5 is NOT marked
+COMPLETE** — per the roadmap completion criteria, it is marked COMPLETE only after the
+owner reviews and accepts the final report. No merge into `main` has been performed.
+
 ## 7. Tasks 2–4 status
 
 **Task 2 (Security and Compatibility Verification) is COMPLETE** (see the Task 2 section
 above). **Task 3 (Documentation and Rollback Preparation) is COMPLETE** (see the Task 3 section
-above). **Task 4 (Final Implementation Report) has NOT been started** — it awaits the owner's
-review of Task 3.
+above). **Task 4 (Final Implementation Report) is COMPLETE** (see the Task 4 section above) —
+the final report consolidates the Phase 5 results and awaits the owner's review and
+acceptance.
 
 ## 8. Git state
 
 - **Branch:** `phase-5-execution` (created from `main` at `451dd33`).
 - **Task commits:** Task 1 code `1e81bd7` + report `e896209` · Task 2 report `b61f58f` ·
-  Task 3 (this commit — new operations doc + README + this report).
-- **`main`:** unchanged (no merge performed).
+  Task 3 `f9aa6bf` (new operations doc + README + this report) · Task 4 (this commit —
+  final report consolidation + roadmap status update).
+- **`main`:** unchanged at `451dd33fd1a8488a860a519d50714f0b56ff83e8` (no merge performed).
 - **Working tree:** clean after commit (verified).
+- **Remote:** `origin/phase-5-execution` synchronized with local HEAD (verified after push).
 
 ## 9. Changed / Verified / Not Verified / Risks
 
@@ -380,6 +647,8 @@ review of Task 3.
 - `reports/2026-12-04-phase-5-execution.md` (this report, created)
 - **Task 3:** `docs/implementation/gpa-operations-and-rollback.md` (new — operations & rollback
   reference) · `README.md` (status corrected + operations pointer) · this report (Task 3 section)
+- **Task 4:** this report (Task 4 section + header/§7/§8/§9 updates) · `docs/PROJECT-ROADMAP.md`
+  (Phase 5 task status + project status line)
 
 **Verified (Task 1):**
 - F-1 root cause + fix (C2, C3, C4 — runtime, WP 7.1.5)
@@ -405,6 +674,21 @@ review of Task 3.
 - No application-code changes — only `README.md`, the new operations doc, and this report (V7)
 - Accepted limitations documented as OPEN / PARTIAL / accepted, not as fixed (V8)
 
+**Verified (Task 4):**
+- All commit SHAs referenced in the final report exist (`git rev-parse` / `git log`:
+  `51b74f5`, `1e81bd7`, `e896209`, `b61f58f`, `f9aa6bf`, `39a2e92`, `0f8675a`, `8b1c104`,
+  `506f3f9`, `451dd33`, branch tips `b8c70fd`/`1bd190d`/`e89efc4`/`3498fe1`/`fbc2080`/
+  `b512ede`/`5a3c2bf`, merge `ba4c616`)
+- All report links and referenced file paths exist (`reports/…`, `docs/…`, `README.md`)
+- Consistency between the final report and the Phase 3.5 / Phase 4 / Phase 5 Task 1–3
+  reports (statuses, SHAs, limitation wording cross-checked)
+- Roadmap reflects the actual task statuses (Phase 5 tasks 1–4 complete; Phase 5 not marked
+  COMPLETE; DoD items 9–10 preserved)
+- Starting-state verification: branch `phase-5-execution`, HEAD `f9aa6bf` (before this
+  commit), clean working tree, Task 1–3 commits preserved, `main` at `451dd33`, remote in
+  sync (verified via `git fetch` + `git ls-remote`)
+- No application-code or unrelated changes introduced (full `git diff` review)
+
 **Not verified (out of scope / previously verified):**
 - Browser-level Load flow re-test (covered by Phase 4 T2; internal dispatch C4 covers the changed path)
 - Browser-level re-test of the D-4.1 drag-and-drop fix (owner-verified in Phase 4 T9, Tests A/B/C PASS; the security-relevant no-injection property is static, verified in Task 2 S1–S4)
@@ -416,6 +700,9 @@ review of Task 3.
   the operations doc are carried from previously LIVE-VERIFIED values, not re-measured.
 
 **Risks & open questions:**
+- **Task 4: none introduced.** Reporting and documentation consolidation only; no application
+  code, no production data, no live WordPress change, no rollback executed, no merge into
+  `main`.
 - **Task 3: none introduced.** Documentation only; no application code, no production data, no
   live WordPress change, no rollback executed.
 - **Task 2: none introduced.** No actionable security or compatibility defects found; no application code changed.

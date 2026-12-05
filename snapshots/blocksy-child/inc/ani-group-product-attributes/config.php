@@ -6,15 +6,12 @@
  *
  *  - the module constants (CPT, group-attribute meta key, Theme Mod key,
  *    settings schema version, REST namespace),
- *  - the settings schema (every key a later phase will consume) + safe defaults,
+ *  - the settings schema + safe defaults,
  *  - the single sanitizer that is the validation authority for the settings.
  *
- * Phase 3.1 scope (important):
- *  - This file is READ-ONLY in Phase 3.1. It never renders anything and is only
- *    invoked by the display-settings save path (which stores the Theme Mod).
- *  - The `anishop_gpa_settings` Theme Mod is written only through the
- *    `admin_post_ani_gpa_save_settings` handler (D46) and read only through
- *    `ani_gpa_get_settings()`.
+ * This file is READ-ONLY: it never renders anything. The `anishop_gpa_settings`
+ * Theme Mod is written only through the `admin_post_ani_gpa_save_settings`
+ * handler (D46) and read only through `ani_gpa_get_settings()`.
  *
  * The configuration layer is the single validation authority: all submitted
  * data is passed through `ani_gpa_sanitize_settings()`.

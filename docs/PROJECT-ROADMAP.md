@@ -2,7 +2,7 @@
 
 Advanced WooCommerce Product Group Attributes manager in the free version of the Blocksy WordPress theme
 
-Project status: **Phase 0, 0.1, 1, 1.1, 1.1.1, 2A.1, 2A.2, 2A.3, 2B, 3.1, 3.2, 3.3, 3.4, 3.5, 4 complete — Phase 5 IN PROGRESS (tasks 1–4 complete, awaiting owner review and acceptance)**
+Project status: **Phase 0, 0.1, 1, 1.1, 1.1.1, 2A.1, 2A.2, 2A.3, 2B, 3.1, 3.2, 3.3, 3.4, 3.5, 4, 5 complete**
 Project type: WordPress / Blocksy / WooCommerce
 Target website: Anishop
 Target URL: http://anishop.local
@@ -271,7 +271,7 @@ Fix verified defects before declaring completion.
 
 ### Phase 5 – Final Audit and Project Finalization
 
-**Status: Tasks 1–4 COMPLETE (2026-12-05) — awaiting owner review and acceptance**
+**Status: COMPLETE (2026-12-05) — owner-accepted; merged into `main` (2026-12-05, merge commit `d8d3df4`)**
 
 **Objective:**
 Perform a focused final review of the existing implementation, complete essential documentation, and prepare the GPA module for long-term maintenance and release.
@@ -313,9 +313,10 @@ Perform a focused final review of the existing implementation, complete essentia
 4. Final Implementation Report — **COMPLETE**.
    `reports/2026-12-04-phase-5-execution.md` (Task 4 section).
 
-All four tasks are documented in `reports/2026-12-04-phase-5-execution.md`. Phase 5 is
-marked COMPLETE only after the owner reviews and accepts the final report (see Completion
-Criteria).
+All four tasks are documented in `reports/2026-12-04-phase-5-execution.md`. The owner
+reviewed and accepted the final report (2026-12-05); the branch was merged into `main`
+(merge commit `d8d3df4`). Known limitations and accepted exceptions (OI-7, T1/T7/T8
+PARTIAL, O-1) remain as documented — none are fixed or resolved.
 
 **Scope Restrictions:**
 - Do not introduce new features.
